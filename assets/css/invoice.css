@@ -1,0 +1,52 @@
+/* dialog shell, shared by both pages */
+dialog{border:0;padding:0;width:min(460px,100% - 24px);max-height:calc(100dvh - 24px);border-radius:24px;margin:auto;background:#fff;color:var(--ink);box-shadow:0 40px 100px rgba(0,0,0,.45);overflow:auto}
+dialog[open]{animation:sheet .55s var(--ease)}
+dialog::backdrop{background:rgba(7,11,32,.72);backdrop-filter:blur(6px);animation:fade .4s}
+@keyframes sheet{from{opacity:0;transform:translateY(60px) scale(.95)}}
+@keyframes fade{from{opacity:0}}
+.sheet{padding:26px 24px 28px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.x{border:0;background:var(--paper);width:36px;height:36px;border-radius:11px;cursor:pointer;font-size:1.2rem;line-height:1}
+canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99}
+
+/* printer and paper */
+.printer{position:relative}
+.slot{position:relative;z-index:2;display:flex;align-items:center;gap:10px;background:var(--night);color:#fff;border-radius:14px;padding:11px 16px 15px;font-size:.88rem;font-weight:600}
+.slot::after{content:"";position:absolute;inset:auto 14px 5px;height:4px;border-radius:4px;background:#000}
+.slot i{width:9px;height:9px;border-radius:50%;background:var(--sun);animation:blink .35s steps(2) infinite}
+.printed .slot i{background:var(--mint);animation:none}
+@keyframes blink{50%{opacity:.2}}
+.feed{overflow:hidden;margin:-7px 14px 0;padding:0 4px 16px}
+.paper{position:relative;background:#fffdf8;color:var(--ink);padding:22px 18px 26px;box-shadow:0 10px 26px rgba(10,18,48,.18);font-variant-numeric:tabular-nums}
+.paper::after{content:"";position:absolute;inset:100% 0 auto;height:9px;background:linear-gradient(-45deg,transparent 6px,#fffdf8 0) 0 0/12px 9px,linear-gradient(45deg,transparent 6px,#fffdf8 0) 0 0/12px 9px}
+.printing .paper{animation:print 3.4s linear both}
+@keyframes print{0%{translate:0 -101%}14%{translate:0 -84%}19%{translate:0 -84%}33%{translate:0 -66%}38%{translate:0 -66%}52%{translate:0 -47%}57%{translate:0 -47%}71%{translate:0 -28%}76%{translate:0 -28%}90%{translate:0 -9%}93%{translate:0 -9%}100%{translate:0 0}}
+.inv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.inv-head b{font-family:Alexandria;font-size:.95rem}
+.inv-head small,.inv-to small{display:block;color:var(--mute);font-size:.78rem}
+.inv-head h4{font-family:Alexandria;font-size:1.5rem;line-height:1.1;text-align:left}
+.inv-head h4 small{font-family:Plex;font-weight:600;direction:ltr}
+.inv-to{padding:14px 0;border-bottom:1px dashed #c3c9de;overflow-wrap:anywhere}
+.inv-to strong{display:block;font-size:1.05rem}
+.inv-to span{direction:ltr;unicode-bidi:isolate;font-size:.9rem}
+.inv-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:.9rem}
+.inv-table th{color:var(--mute);font-weight:400;font-size:.78rem;text-align:right;padding:8px 0;border-bottom:1px solid var(--line)}
+.inv-table td{padding:10px 0;vertical-align:top;border-bottom:1px dashed #c3c9de}
+.inv-table th:last-child,.inv-table td:last-child{text-align:left;white-space:nowrap}
+.inv-table th:nth-child(2),.inv-table td:nth-child(2){text-align:center;padding-inline:8px}
+.inv-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;font-family:Alexandria;font-weight:800}
+.inv-total span:last-child{font-size:1.5rem;white-space:nowrap}
+.stamp{width:max-content;margin:16px auto 0;border:3px solid #c2571a;color:#c2571a;border-radius:10px;padding:2px 18px;font-family:Alexandria;font-weight:800;rotate:-6deg}
+.printed .stamp{animation:thud .45s var(--ease) both}
+.printing .stamp{opacity:0}
+@keyframes thud{from{opacity:0;scale:2.2}60%{scale:.94}}
+.inv-note{margin-top:14px;text-align:center;color:var(--mute);font-size:.76rem}
+.inv-actions{display:grid;gap:10px;margin-top:14px}
+.printing .inv-actions{visibility:hidden}
+.printed .inv-actions{animation:rise .5s var(--ease)}
+@keyframes rise{from{opacity:0;translate:0 12px}}
+.inv-actions .btn{width:100%}
+.btn.alt{background:var(--paper);color:var(--ink);border:2px solid var(--line)}
+.btn.alt::after{display:none}
+.inv-actions .btn[aria-disabled=true]{background:#e6e9f4;color:var(--mute);cursor:default;box-shadow:none;transform:none}
+.inv-actions .btn[aria-disabled=true]::after{display:none}

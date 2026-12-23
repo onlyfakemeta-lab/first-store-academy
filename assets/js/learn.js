@@ -43,6 +43,14 @@
   list.addEventListener('click', e => { const b = e.target.closest('.item'); if (b) show(+b.dataset.i, true); });
   $('#prev').addEventListener('click', () => show(i - 1, true));
   $('#next').addEventListener('click', () => show(i + 1, true));
+  const invoice = Invoice.load(), dlg = $('#invoice');
+  if (invoice) {
+    $('#my-invoice').hidden = false;
+    $('#my-invoice').addEventListener('click', () => { v.pause(); dlg.showModal(); Invoice.render(dlg.querySelector('.body'), invoice); });
+    dlg.querySelector('.x').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  }
+
   show(i, false);
   scrollTo(0, 0);
 })();

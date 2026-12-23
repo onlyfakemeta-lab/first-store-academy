@@ -1,6 +1,8 @@
 # first-store-academy
 
-كورس Shopify بالعربي: موقع ثابت (30 درساً) مع تسجيل بالإيميل عبر `api/join.js`.
+كورس Shopify بالعربي: موقع ثابت (30 درساً) مع طلب وفاتورة (`api/join.js`) ومساعد ذكي لأسئلة Shopify (`api/chat.js`).
 
-- `DATABASE_URL`: قاعدة Postgres (الجدول في `schema.sql`).
+- `DATABASE_URL`: قاعدة Postgres (الجداول في `schema.sql`).
+- المساعد يستخدم Vercel AI Gateway بتوثيق المشروع نفسه (بدون مفتاح). `CHAT_MODEL` لتغيير النموذج، والحدود في `api/chat.js`.
+- رابط الدفع: `payUrl` في `assets/js/common.js`.
 - الفيديوهات في `videos/`.

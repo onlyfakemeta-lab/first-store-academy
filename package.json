@@ -1,2 +1,1 @@
-{ "name": "first-store-academy", "private": true, "type": "module",
-  "dependencies": { "postgres": "^3.4.5" }, "engines": { "node": "22.x" } }
+{"name":"first-store-academy","private":true,"type":"module","dependencies":{"@anthropic-ai/sdk":"^1.25.0","@vercel/oidc":"^6.0.7","postgres":"^3.4.5"},"engines":{"node":"22.x"}}

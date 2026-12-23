@@ -24,10 +24,7 @@ h1 .mark path{fill:none;stroke:var(--sun);stroke-width:5;stroke-linecap:round;st
 @keyframes draw{to{stroke-dashoffset:0}}
 .lead{color:#c3cbea;font-size:1.08rem;max-width:34em;margin:22px 0 28px;animation:up .8s .5s var(--ease) both}
 .price{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px;animation:up .8s .65s var(--ease) both}
-.was{position:relative;font-family:Alexandria;font-size:1.5rem;font-weight:600;color:#9aa4cc;white-space:nowrap}
-.was::after{content:"";position:absolute;inset:52% -6px auto;height:3px;border-radius:3px;background:var(--sun);transform:scaleX(0) rotate(-7deg);transform-origin:right;animation:strike .55s 1.5s var(--ease) forwards}
-@keyframes strike{to{transform:scaleX(1) rotate(-7deg)}}
-.free{font-family:Alexandria;font-weight:800;font-size:1.7rem;color:var(--mint-ink);background:var(--sun);border-radius:12px;padding:0 18px 2px;transform:rotate(-4deg);animation:stamp .6s 1.95s var(--ease) both}
+.now{font-family:Alexandria;font-weight:800;font-size:1.9rem;white-space:nowrap;color:var(--mint-ink);background:var(--sun);border-radius:12px;padding:0 18px 2px;transform:rotate(-4deg);animation:stamp .6s 1.1s var(--ease) both}
 @keyframes stamp{0%{opacity:0;transform:rotate(-18deg) scale(2.4)}70%{opacity:1;transform:rotate(-3deg) scale(.94)}100%{transform:rotate(-4deg) scale(1)}}
 .price small{color:#9aa4cc;width:100%;font-size:.84rem}
 .cta-row{display:flex;gap:14px;flex-wrap:wrap;animation:up .8s .8s var(--ease) both}
@@ -107,11 +104,8 @@ h2{font-size:clamp(1.6rem,4.6vw,2.5rem);font-weight:800}
 .offer::after{content:"";position:absolute;inset:2px;border-radius:26px;background:radial-gradient(120% 90% at 50% 0,#1b2b62,var(--night) 70%)}
 .offer>*{position:relative;z-index:1}
 .offer .price{justify-content:center;margin:20px 0 26px;animation:none}
-.offer .was{font-size:2rem}
-.offer .was::after,.offer .free{animation-play-state:paused}
-.offer.on .was::after{animation:strike .55s .4s var(--ease) forwards}
-.offer.on .free{animation:stamp .6s .85s var(--ease) both}
-.offer .free{font-size:2.4rem}
+.offer .now{animation-play-state:paused;font-size:2.4rem}
+.offer.on .now{animation:stamp .6s .4s var(--ease) both}
 .gets{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:28px}
 .gets li{border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:5px 16px;font-size:.9rem}
 
@@ -124,19 +118,9 @@ footer .wrap{display:grid;gap:12px}
 .dock{position:fixed;inset:auto 12px 12px;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:9px 9px 9px 9px;box-shadow:0 18px 40px rgba(10,18,48,.22);translate:0 140%;visibility:hidden;transition:translate .45s var(--ease),visibility .45s}
 .dock.show{translate:0 0;visibility:visible}
 .dock div{padding-right:8px;line-height:1.45;font-family:Alexandria;font-weight:700;font-size:.92rem}
-.dock s{color:var(--mute);font-weight:400;margin-left:8px}
 .dock .btn{padding:12px 22px;font-size:.9rem}
 @media (min-width:760px){.dock{inset:auto auto 18px 18px;gap:26px}footer{padding-bottom:40px}}
 
-/* checkout dialog */
-dialog{border:0;padding:0;width:min(460px,100% - 24px);max-height:calc(100dvh - 24px);border-radius:24px;margin:auto;background:#fff;color:var(--ink);box-shadow:0 40px 100px rgba(0,0,0,.45);overflow:auto}
-dialog[open]{animation:sheet .55s var(--ease)}
-dialog::backdrop{background:rgba(7,11,32,.72);backdrop-filter:blur(6px);animation:fade .4s}
-@keyframes sheet{from{opacity:0;transform:translateY(60px) scale(.95)}}
-@keyframes fade{from{opacity:0}}
-.sheet{padding:26px 24px 28px}
-.sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.x{border:0;background:var(--paper);width:36px;height:36px;border-radius:11px;cursor:pointer;font-size:1.2rem;line-height:1}
 .order{background:var(--paper);border-radius:16px;padding:6px 16px;margin-bottom:20px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed #c9cfe4}
 .row:last-child{border:0}
@@ -150,6 +134,7 @@ dialog::backdrop{background:rgba(7,11,32,.72);backdrop-filter:blur(6px);animatio
 .money{white-space:nowrap}
 label{display:block;font-weight:600;margin-bottom:6px}
 .field{width:100%;border:2px solid var(--line);border-radius:13px;padding:13px 15px;direction:ltr;text-align:left;font-size:1.05rem;transition:border-color .2s,box-shadow .2s}
+.field.name{direction:rtl;text-align:right;margin-bottom:14px}
 .field:focus{outline:0;border-color:var(--mint);box-shadow:0 0 0 4px rgba(47,208,140,.22)}
 .err{color:#c0262d;font-size:.9rem;min-height:1.7em}
 .shake{animation:shake .4s}
@@ -157,11 +142,3 @@ label{display:block;font-weight:600;margin-bottom:6px}
 .sheet form .btn{width:100%;font-size:1.05rem}
 .fine{color:var(--mute);font-size:.8rem;margin-top:12px;text-align:center;line-height:1.7}
 .hp{position:absolute;left:-9999px}
-.done{text-align:center;padding:12px 0 4px}
-.done svg{width:96px;height:96px;margin:0 auto 14px}
-.done circle,.done path{fill:none;stroke:var(--mint);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:260;stroke-dashoffset:260;animation:draw .7s var(--ease) forwards}
-.done path{animation-delay:.45s}
-.done h3{font-size:1.5rem;animation:up .6s .5s var(--ease) both}
-.done p{color:var(--mute);margin:8px 0 22px;animation:up .6s .65s var(--ease) both}
-.done .btn{width:100%}
-canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99}

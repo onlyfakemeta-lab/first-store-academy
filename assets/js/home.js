@@ -53,11 +53,11 @@
   addEventListener('pointerup', () => { down = null; strip.style.scrollSnapType = ''; });
 
   // Checkout
-  const dlg = $('#checkout'), order = $('.order', dlg), form = $('form', dlg), err = $('.err', dlg), email = $('#email'), total = $('#total'), has = () => store.get(ACADEMY.key);
+  const dlg = $('#checkout'), order = $('.order', dlg), form = $('form', dlg), err = $('.err', dlg), name = $('#name'), email = $('#email'), total = $('#total'), has = () => store.get(ACADEMY.key);
   const open = () => {
     if (has()) { location.href = 'learn.html'; return; }
     dlg.showModal(); order.dataset.run = '1';
-    total.textContent = '1200'; total.dataset.from = '1200'; total.dataset.count = '0'; setTimeout(() => count(total), calm ? 0 : 750);
+    total.textContent = '0'; total.dataset.count = ACADEMY.price; setTimeout(() => count(total), calm ? 0 : 450);
   };
   $$('[data-checkout]').forEach(b => b.addEventListener('click', open));
   if (has()) $$('[data-checkout]').forEach(b => b.textContent = 'تابع الكورس');
@@ -65,19 +65,25 @@
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   if (location.hash === '#join') open();
 
-  const fail = msg => { err.textContent = msg; email.classList.remove('shake'); void email.offsetWidth; email.classList.add('shake'); email.focus(); };
+  const fail = (msg, field) => { err.textContent = msg; field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake'); field.focus(); };
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const v = email.value.trim().toLowerCase(), btn = $('button', form);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return fail('اكتب إيميلك كاملاً، مثل name@example.com');
+    const n = name.value.trim().replace(/\s+/g, ' '), v = email.value.trim().toLowerCase(), btn = $('button', form);
+    if (n.length < 2) return fail('اكتب اسمك كما تريده على الفاتورة', name);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return fail('اكتب إيميلك كاملاً، مثل name@example.com', email);
     err.textContent = ''; btn.disabled = true; btn.textContent = 'نؤكد طلبك…';
     try {
-      const res = await fetch('api/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: v, website: form.website.value }) });
-      if (!res.ok) throw new Error();
+      const res = await fetch('api/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: n, email: v, website: form.website.value }) });
+      const order = await res.json();
+      if (!res.ok || !order.no) throw new Error();
+      const invoice = { no: order.no, date: order.date, name: n, email: v };
       store.set(ACADEMY.key, v);
-      $('.pay', dlg).hidden = true; $('.done', dlg).hidden = false; $('.done a', dlg).focus();
-      confetti(dlg);
+      Invoice.save(invoice);
+      $('.pay', dlg).hidden = true; $('#co-title').textContent = 'فاتورتك';
+      const out = $('.done', dlg); out.hidden = false;
+      Invoice.render(out, invoice, { print: true, next: true, done: () => confetti(dlg) });
+      dlg.scrollTo(0, 0);
       $$('[data-checkout]').forEach(b => b.textContent = 'تابع الكورس');
-    } catch { btn.disabled = false; btn.textContent = 'أكمل الطلب'; fail('لم يصل طلبك. تأكد من الإنترنت وحاول مرة ثانية.'); }
+    } catch { btn.disabled = false; btn.textContent = 'أكمل الطلب'; fail('لم يصل طلبك. تأكد من الإنترنت وحاول مرة ثانية.', btn); }
   });
 })();

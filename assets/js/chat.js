@@ -1,0 +1,89 @@
+(() => {
+  const chat = crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
+  const onLearn = !!document.getElementById('v');
+  const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M9 11h6M9 14h4"/></svg>';
+
+  document.body.insertAdjacentHTML('beforeend', `
+    <button type="button" class="ai-fab" aria-expanded="false" aria-controls="ai">${ICON}<span>اسأل المساعد</span></button>
+    <section class="ai" id="ai" role="dialog" aria-label="مساعد المتجر" hidden>
+      <header><div><b>مساعد المتجر</b><small>يجيب عن أسئلة <bdi>Shopify</bdi> فقط</small></div><button type="button" class="ai-x" aria-label="إغلاق المساعد">×</button></header>
+      <div class="ai-log" role="log" aria-live="polite">
+        <div class="ai-msg bot"><p>أهلاً! اسألني عن متجرك: المنتجات، الدفع، الشحن، الثيم أو أي درس من الكورس.</p></div>
+        <div class="ai-ideas"><button type="button">كيف أضيف منتجاً؟</button><button type="button">كيف أربط دومين؟</button><button type="button">كيف أعمل كود خصم؟</button></div>
+      </div>
+      <div class="ai-join" hidden><p>المساعد متاح لطلاب الكورس.</p><button type="button" class="btn">احصل على الكورس</button></div>
+      <form class="ai-form"><textarea rows="1" maxlength="600" placeholder="اكتب سؤالك عن Shopify" aria-label="سؤالك"></textarea><button type="submit" aria-label="إرسال">←</button></form>
+    </section>`);
+
+  const fab = document.querySelector('.ai-fab'), box = document.querySelector('.ai'), log = box.querySelector('.ai-log');
+  const form = box.querySelector('form'), input = form.querySelector('textarea'), send = form.querySelector('button'), join = box.querySelector('.ai-join'), ideas = box.querySelector('.ai-ideas');
+  let busy = false;
+
+  const gate = locked => { join.hidden = !locked; form.hidden = locked; ideas.hidden = locked || log.querySelector('.me') !== null; };
+  const open = () => {
+    box.hidden = false; fab.setAttribute('aria-expanded', 'true'); document.body.classList.add('ai-open'); fit();
+    gate(!store.get(ACADEMY.key));
+    if (!form.hidden && matchMedia('(pointer: fine)').matches) input.focus(); else box.querySelector('.ai-x').focus();
+  };
+  const close = () => { box.hidden = true; fab.setAttribute('aria-expanded', 'false'); document.body.classList.remove('ai-open'); fab.focus(); };
+
+  // Keep the panel above the on-screen keyboard on phones.
+  const fit = () => { const v = window.visualViewport; if (v) { box.style.setProperty('--vh', `${v.height}px`); box.style.setProperty('--vt', `${v.offsetTop}px`); } };
+  window.visualViewport?.addEventListener('resize', fit);
+  window.visualViewport?.addEventListener('scroll', fit);
+
+  fab.addEventListener('click', () => box.hidden ? open() : close());
+  box.querySelector('.ai-x').addEventListener('click', close);
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  join.querySelector('button').addEventListener('click', () => { close(); document.querySelector('[data-checkout]')?.click() ?? location.assign('./#join'); });
+
+  // Text only (never HTML). English runs are isolated so they do not reorder the Arabic around them.
+  const paint = (el, text) => {
+    el.textContent = '';
+    for (const line of text.split(/\n+/).filter(Boolean)) {
+      const p = document.createElement('p');
+      line.split(/([A-Za-z][A-Za-z0-9 .,'’&>\/+_:-]*[A-Za-z0-9]|[A-Za-z])/).forEach((part, k) => {
+        if (!part) return;
+        if (k % 2) { const b = document.createElement('bdi'); b.dir = 'ltr'; b.textContent = part; p.appendChild(b); }
+        else p.appendChild(document.createTextNode(part));
+      });
+      el.appendChild(p);
+    }
+  };
+  const bubble = (who, text) => {
+    const el = document.createElement('div'); el.className = `ai-msg ${who}`; paint(el, text);
+    log.appendChild(el); log.scrollTop = log.scrollHeight; return el;
+  };
+
+  const ask = async question => {
+    if (busy || !question) return;
+    busy = true; send.disabled = true; ideas.hidden = true; input.value = ''; grow();
+    bubble('me', question);
+    const el = bubble('bot', ''); el.classList.add('wait'); el.innerHTML = '<i></i><i></i><i></i>';
+    const say = text => { el.classList.remove('wait'); paint(el, text); };
+    try {
+      const lesson = onLearn ? +(store.get('fsa_last') || 0) + 1 : undefined;
+      const res = await fetch('api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: store.get(ACADEMY.key), chat, message: question, lesson }) });
+      if (res.status === 401) { el.remove(); gate(true); return; }
+      if (res.status === 429) return say('وصلت إلى حد الأسئلة لهذا الوقت. ارجع لاحقاً.');
+      if (!res.ok) return say('المساعد غير متاح الآن. جرّب بعد قليل.');
+      const reader = res.body.getReader(), decoder = new TextDecoder();
+      let text = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += decoder.decode(value, { stream: true });
+        const stick = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+        say(text);
+        if (stick) log.scrollTop = log.scrollHeight;
+      }
+    } catch { say('انقطع الاتصال قبل أن يكتمل الجواب. أرسل سؤالك مرة ثانية.'); }
+    finally { busy = false; send.disabled = false; }
+  };
+
+  const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(120, input.scrollHeight) + 'px'; };
+  input.addEventListener('input', grow);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); form.requestSubmit(); } });
+  form.addEventListener('submit', e => { e.preventDefault(); ask(input.value.trim()); });
+  ideas.addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
+})();

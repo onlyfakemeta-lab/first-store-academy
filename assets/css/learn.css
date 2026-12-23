@@ -30,3 +30,5 @@ aside{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);bor
 .item.seen .n{background:var(--mint);border-color:var(--mint);color:var(--mint-ink);font-size:0}
 .item.seen .n::after{content:"✓";font-size:.95rem}
 @media (min-width:980px){.layout{grid-template-columns:1fr 370px}.player{position:sticky;top:18px}aside{max-height:calc(100vh - 100px);overflow:auto}}
+.tools{display:flex;align-items:center;gap:12px}
+#my-invoice{padding:7px 14px;font-size:.86rem}
