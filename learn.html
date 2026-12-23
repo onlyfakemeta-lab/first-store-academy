@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دروس الكورس — أكاديمية المتجر الأول</title>
+<meta name="description" content="كورس شوبيفاي بالعربي من الصفر: 30 درساً مسجّلة من داخل لوحة Shopify، مجاناً.">
+<meta property="og:title" content="دروس الكورس — أكاديمية المتجر الأول">
+<meta property="og:description" content="30 درساً بالعربي من داخل لوحة Shopify الحقيقية، مجاناً.">
+<meta property="og:image" content="/assets/img/posters/L07.jpg">
+<meta name="theme-color" content="#0a1230">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%232fd08c'/%3E%3Cpath d='M7 9h10l-.7 9H7.700L7 9Zm2.500 0V7.500a2.500 2.500 0 0 1 5 0V9' fill='none' stroke='%2304291a' stroke-width='1.800'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/alexandria-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/learn.css">
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="./"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></i>أكاديمية المتجر الأول</a><div class="ring" role="img"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.500"/><circle class="v" cx="18" cy="18" r="15.500" pathLength="100"/></svg><span></span></div></div></header>
+<main class="wrap layout">
+  <section class="player">
+    <div class="video"><video id="v" controls playsinline preload="metadata"></video></div>
+    <p class="err" role="alert" hidden></p>
+    <div class="meta"><p class="crumb"></p><h1></h1></div>
+    <div class="controls">
+      <button class="nav" id="prev">→ السابق</button>
+      <button class="btn" id="next">الدرس التالي ←</button>
+      <label class="auto"><input type="checkbox" id="auto" checked> تشغيل التالي تلقائياً</label>
+    </div>
+  </section>
+  <aside aria-label="قائمة الدروس"><ol id="list"></ol></aside>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/common.js"></script>
+<script>if (!store.get(ACADEMY.key)) location.replace('./#join');</script>
+<script src="assets/js/learn.js"></script>
+</body>
+</html>

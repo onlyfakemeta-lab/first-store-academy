@@ -1,0 +1,29 @@
+@font-face{font-family:Alexandria;src:url(../fonts/alexandria-arabic-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE80-FEFC}
+@font-face{font-family:Alexandria;src:url(../fonts/alexandria-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20BA,U+2212}
+@font-face{font-family:Plex;src:url(../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE80-FEFC}
+@font-face{font-family:Plex;src:url(../fonts/ibm-plex-sans-arabic-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:Plex;src:url(../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE80-FEFC}
+@font-face{font-family:Plex;src:url(../fonts/ibm-plex-sans-arabic-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:Plex;src:url(../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format('woff2');font-weight:600 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE80-FEFC}
+@font-face{font-family:Plex;src:url(../fonts/ibm-plex-sans-arabic-latin-600-normal.woff2) format('woff2');font-weight:600 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+:root{--night:#0a1230;--night-2:#15224f;--mint:#2fd08c;--mint-ink:#04291a;--paper:#f3f5fb;--ink:#0d1430;--mute:#586184;--sun:#ffd23f;--line:#dfe3f0;--ease:cubic-bezier(.2,.75,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip}
+body{font-family:Plex,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.75}
+h1,h2,h3,.disp{font-family:Alexandria,Plex,sans-serif;line-height:1.3}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{width:min(1140px,100% - 40px);margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;padding:15px 30px;font-family:Alexandria,Plex,sans-serif;font-weight:700;cursor:pointer;position:relative;overflow:hidden;background:var(--mint);color:var(--mint-ink);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(47,208,140,.42)}
+.btn:active{transform:translateY(-1px)}
+.btn::after{content:"";position:absolute;inset:-40% auto -40% -30%;width:22%;background:rgba(255,255,255,.55);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-35%}85%,100%{left:130%}}
+.btn[disabled]{opacity:.7;cursor:wait}
+.brand{display:flex;align-items:center;gap:10px;font-family:Alexandria;font-weight:800;font-size:1rem}
+.brand i{width:36px;height:36px;border-radius:11px;background:var(--mint);color:var(--mint-ink);display:grid;place-items:center}
+.brand svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;animation-delay:0s!important}}
