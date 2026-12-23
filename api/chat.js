@@ -8,14 +8,17 @@ const sql = process.env.DATABASE_URL ? postgres(process.env.DATABASE_URL, { max:
 
 // Cost guards: the endpoint is public and every answer is billed.
 const LIMITS = { emailDay: 25, ipHour: 30, allDay: 150 };
-// Tried in order. An account without AI Gateway credits is refused the larger models, so the next one answers.
+// Tried in order. An account without AI Gateway credits is refused Claude, so a model it may use answers.
 const adaptive = { thinking: { type: 'adaptive' }, output_config: { effort: 'low' } };
 const ATTEMPTS = [
   { model: 'anthropic/claude-opus-5.6', ...adaptive, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' },
   { model: 'anthropic/claude-opus-5.6', ...adaptive },
   { model: 'anthropic/claude-haiku-5.5', ...adaptive },
-  { model: 'anthropic/claude-haiku-4.5' },
+  { model: 'google/gemini-3.5-flash-lite' },
+  { model: 'google/gemini-2.5-flash' },
+  { model: 'openai/gpt-oss-120b' },
 ];
+let working = { k: 0, until: 0 }; // skip models already refused, and look again after ten minutes
 const MAX_QUESTION = 600;
 
 const SYSTEM = `أنت "مساعد المتجر"، المساعد الذكي في أكاديمية المتجر الأول، وهي كورس عربي يعلّم المبتدئين Shopify.
@@ -87,7 +90,8 @@ export default async function handler(req, res) {
       res.write(text);
     };
     let final;
-    for (const [k, params] of ATTEMPTS.entries()) {
+    for (let k = Date.now() < working.until ? working.k : 0; ; k++) {
+      const params = ATTEMPTS[k];
       const stream = client.beta.messages.stream({
         ...params,
         max_tokens: 4000,
@@ -100,6 +104,8 @@ export default async function handler(req, res) {
           if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') send(event.delta.text);
         }
         final = await stream.finalMessage();
+        if (Date.now() >= working.until) working = { k, until: Date.now() + 600_000 };
+        console.log('chat: answered by', params.model);
         break;
       } catch (e) {
         if (answer || k === ATTEMPTS.length - 1 || ![400, 403, 404].includes(e.status)) throw e;
