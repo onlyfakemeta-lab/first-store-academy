@@ -8,7 +8,14 @@ const sql = process.env.DATABASE_URL ? postgres(process.env.DATABASE_URL, { max:
 
 // Cost guards: the endpoint is public and every answer is billed.
 const LIMITS = { emailDay: 25, ipHour: 30, allDay: 150 };
-const MODEL = process.env.CHAT_MODEL || 'anthropic/claude-opus-5.6';
+// Tried in order. An account without AI Gateway credits is refused the larger models, so the next one answers.
+const adaptive = { thinking: { type: 'adaptive' }, output_config: { effort: 'low' } };
+const ATTEMPTS = [
+  { model: 'anthropic/claude-opus-5.6', ...adaptive, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' },
+  { model: 'anthropic/claude-opus-5.6', ...adaptive },
+  { model: 'anthropic/claude-haiku-5.5', ...adaptive },
+  { model: 'anthropic/claude-haiku-4.5' },
+];
 const MAX_QUESTION = 600;
 
 const SYSTEM = `أنت "مساعد المتجر"، المساعد الذكي في أكاديمية المتجر الأول، وهي كورس عربي يعلّم المبتدئين Shopify.
@@ -72,18 +79,6 @@ export default async function handler(req, res) {
     messages.push({ role: 'user', content: watching ? `[الطالب يشاهد الآن الدرس ${lesson}: ${watching}]\n${question}` : question });
 
     const client = new Anthropic({ apiKey: await getVercelOidcToken(), baseURL: 'https://ai-gateway.vercel.sh', timeout: 60_000, maxRetries: 1 });
-    const stream = client.beta.messages.stream({
-      model: MODEL,
-      max_tokens: 4000,
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
-      messages,
-      thinking: { type: 'adaptive' },
-      output_config: { effort: 'low' },
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-    });
-    req.on('aborted', () => stream.abort());
-
     // Headers are sent with the first words, so an early failure can still answer with an error status.
     let answer = '';
     const send = text => {
@@ -91,10 +86,26 @@ export default async function handler(req, res) {
       answer += text;
       res.write(text);
     };
-    for await (const event of stream) {
-      if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') send(event.delta.text);
+    let final;
+    for (const [k, params] of ATTEMPTS.entries()) {
+      const stream = client.beta.messages.stream({
+        ...params,
+        max_tokens: 4000,
+        system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+        messages,
+      });
+      res.once('close', () => stream.abort()); // the student closed the page: stop paying for the answer
+      try {
+        for await (const event of stream) {
+          if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') send(event.delta.text);
+        }
+        final = await stream.finalMessage();
+        break;
+      } catch (e) {
+        if (answer || k === ATTEMPTS.length - 1 || ![400, 403, 404].includes(e.status)) throw e;
+        console.warn('chat: model refused', params.model, e.status);
+      }
     }
-    const final = await stream.finalMessage();
     if (final.stop_reason === 'refusal') send(answer ? `\n\n${REFUSED}` : REFUSED);
     else if (final.stop_reason === 'max_tokens') send('…');
     if (!answer) throw new Error(`empty answer (${final.stop_reason})`);

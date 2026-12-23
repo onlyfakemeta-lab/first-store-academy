@@ -3,6 +3,6 @@
 كورس Shopify بالعربي: موقع ثابت (30 درساً) مع طلب وفاتورة (`api/join.js`) ومساعد ذكي لأسئلة Shopify (`api/chat.js`).
 
 - `DATABASE_URL`: قاعدة Postgres (الجداول في `schema.sql`).
-- المساعد يستخدم Vercel AI Gateway بتوثيق المشروع نفسه (بدون مفتاح). `CHAT_MODEL` لتغيير النموذج، والحدود في `api/chat.js`.
+- المساعد يستخدم Vercel AI Gateway بتوثيق المشروع نفسه (بدون مفتاح). ترتيب النماذج والحدود في `api/chat.js`.
 - رابط الدفع: `payUrl` في `assets/js/common.js`.
 - الفيديوهات في `videos/`.
