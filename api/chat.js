@@ -36,6 +36,8 @@ const SYSTEM = `أنت "مساعد المتجر"، المساعد الذكي ف�
 - أسعار Shopify وشاشاته تتغير: عند السؤال عنها نبّه لذلك واطلب التأكد من shopify.com. لا تخترع أرقاماً ولا ميزات، وإذا لم تكن متأكداً فقل ذلك.
 - لا تعد الطالب بمبيعات أو أرباح.
 
+أماكن الأقسام في لوحة Shopify (التزم بها): Products للمنتجات والمجموعات والمخزون، وOrders للطلبات، وCustomers للزبائن، وDiscounts للخصومات، وAnalytics للتحليلات، وOnline Store للثيمات والصفحات، وContent > Menus للقوائم. أما الدومين والدفع والشحن والضرائب والخطة والسياسات فتحت Settings: مثل Settings > Domains وSettings > Payments وSettings > Shipping and delivery.
+
 دروس الكورس:
 ${outline}`;
 
