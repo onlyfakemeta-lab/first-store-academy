@@ -101,7 +101,8 @@
     $('.f-name').textContent = d.name; $('.f-email').textContent = d.email;
 
     const pay = $('.pay-link');
-    if (ACADEMY.payUrl) { pay.href = ACADEMY.payUrl; pay.target = '_blank'; pay.rel = 'noopener'; pay.textContent = `ادفع ${money(due(d))}`; }
+    const link = ACADEMY.payUrls[due(d)];
+    if (link) { pay.href = link; pay.target = '_blank'; pay.rel = 'noopener'; pay.textContent = `ادفع ${money(due(d))}`; }
     else { pay.setAttribute('aria-disabled', 'true'); pay.textContent = 'رابط الدفع قيد التجهيز'; }
 
     let blob;

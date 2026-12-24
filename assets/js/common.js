@@ -2,7 +2,8 @@ window.ACADEMY = {
   videoBase: 'videos/',
   key: 'fsa_access',
   price: 1200,
-  payUrl: '', // payment page link; the invoice's pay button stays off until this is set
+  // Payment page per amount due; the invoice's pay button stays off for an amount with no link.
+  payUrls: { 500: 'https://whop.com/checkout/plan_24iPi0Ivj6mqQ' },
 };
 window.mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 window.store = {
