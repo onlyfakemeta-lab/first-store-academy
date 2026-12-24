@@ -7,3 +7,4 @@
 - رابط الدفع: `payUrl` في `assets/js/common.js`.
 - الفيديوهات في `videos/`.
 - مرشد الزائر: `assets/js/guide.js`، وتسجيلاته في `assets/audio/guide/`.
+- أكواد الخصم في جدول `promo_codes` بقاعدة البيانات.

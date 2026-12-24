@@ -60,11 +60,12 @@
 
 <section class="pay-how">
   <div class="wrap">
-    <h2>كيف يتم الدفع؟</h2>
+    <h2>كيف يتم الشراء؟</h2>
     <ol class="steps">
       <li><h3>تكتب اسمك وإيميلك</h3><p>لا يُخصم منك شيء في هذه الخطوة.</p></li>
       <li><h3>تصدر فاتورتك</h3><p>باسمك ورقمها وتاريخها والمبلغ المطلوب. احفظها صورة عندك.</p></li>
       <li><h3>تدفع من زر الدفع في الفاتورة</h3><p>يفتح صفحة الدفع. هذا الموقع نفسه لا يطلب رقم بطاقتك ولا يحفظه.</p></li>
+      <li><h3>توقّع إقراراً قبل أول درس</h3><p>تكتب اسمك وتوقّع أنك تعرف أن الكورس تعليمي ولا يضمن لك أي ربح. لا تفتح الدروس بدونه.</p></li>
     </ol>
     <div class="buy"><div><strong>500 ليرة</strong><span>دفعة واحدة، بدون اشتراك</span></div><button class="btn" data-checkout>اشترِ الكورس</button></div>
   </div>
@@ -89,6 +90,7 @@
     <div class="pay">
       <div class="order">
         <div class="row item"><img src="assets/img/posters/L07.jpg" alt=""><div>كورس <bdi>Shopify</bdi> الكامل<small>30 درساً</small></div><span class="money">500 ليرة</span></div>
+        <div class="row off" hidden><span>خصم <bdi class="off-code"></bdi></span><span class="money">−<span class="off-sum"></span> ليرة</span></div>
         <div class="row total"><span>المجموع</span><span class="money"><output id="total">0</output> ليرة</span></div>
       </div>
       <form novalidate>
@@ -96,6 +98,9 @@
         <input class="field name" id="name" name="name" autocomplete="name" maxlength="60" placeholder="الاسم كما يظهر على الفاتورة">
         <label for="email">الإيميل</label>
         <input class="field" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
+        <label for="code">كود الخصم <small>(اختياري)</small></label>
+        <div class="code"><input class="field" id="code" name="code" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE"><button type="button" class="btn alt" id="apply">طبّق</button></div>
+        <p class="code-note" role="status"></p>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="err" role="alert"></p>
         <button class="btn" type="submit">أكمل الطلب</button>

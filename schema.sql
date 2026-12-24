@@ -12,3 +12,10 @@ create table if not exists chat_log (
 );
 create index if not exists chat_log_at on chat_log (at);
 create index if not exists chat_log_chat on chat_log (chat);
+
+-- signed acknowledgement that the course guarantees no earnings
+alter table students add column if not exists signed_at timestamptz, add column if not exists signed_name text, add column if not exists signature text, add column if not exists signed_terms text;
+
+-- promo codes (rows are added in the database, not here)
+create table if not exists promo_codes (code text primary key, percent int not null check (percent between 1 and 100), active boolean not null default true, created_at timestamptz not null default now());
+alter table students add column if not exists promo_code text, add column if not exists price int;

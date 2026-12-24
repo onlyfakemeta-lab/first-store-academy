@@ -1,4 +1,5 @@
 import postgres from 'postgres';
+import { PRICE, cleanCode, priceWith } from './_price.js';
 
 const sql = process.env.DATABASE_URL ? postgres(process.env.DATABASE_URL, { max: 1, idle_timeout: 20, prepare: false }) : null;
 
@@ -12,13 +13,21 @@ export default async function handler(req, res) {
   const name = String(body.name || '').replace(/\p{C}/gu, '').replace(/\s+/g, ' ').trim();
   if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ error: 'email' });
   if (name.length < 2 || name.length > 60) return res.status(400).json({ error: 'name' });
+  const code = cleanCode(body.code);
   if (!sql) return res.status(503).json({ error: 'database' });
   try {
-    // One order per email: ordering again returns the same number and date. The stored name is never sent back.
-    const [order] = await sql`insert into students (email, name) values (${email}, ${name})
-      on conflict (email) do update set name = coalesce(students.name, excluded.name)
-      returning order_no, joined_at`;
-    return res.status(200).json({ ok: true, no: Number(order.order_no), date: order.joined_at });
+    let price = PRICE;
+    if (code) {
+      const [promo] = /^[A-Z0-9]{2,24}$/.test(code) ? await sql`select percent from promo_codes where code = ${code} and active` : [];
+      if (!promo) return res.status(400).json({ error: 'code' });
+      price = priceWith(promo.percent);
+    }
+    // One order per email: ordering again returns the same number, date and price. The stored name is never sent back.
+    const [order] = await sql`insert into students (email, name, promo_code, price) values (${email}, ${name}, ${code || null}, ${price})
+      on conflict (email) do update set name = coalesce(students.name, excluded.name), price = coalesce(students.price, excluded.price),
+        promo_code = case when students.price is null then excluded.promo_code else students.promo_code end
+      returning order_no, joined_at, price, promo_code`;
+    return res.status(200).json({ ok: true, no: Number(order.order_no), date: order.joined_at, price: order.price, code: order.promo_code });
   } catch (e) {
     console.error('join failed', e.code || e.message);
     return res.status(500).json({ error: 'server' });

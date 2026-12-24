@@ -74,18 +74,42 @@
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   if (location.hash === '#join') open();
 
+  // Promo code: checked with the server, then shown in the order summary
+  const code = $('#code'), note = $('.code-note', dlg), offRow = $('.row.off', dlg);
+  let promo = null;
+  const showPrice = () => {
+    offRow.hidden = !promo;
+    if (promo) { $('.off-code', dlg).textContent = promo.code; $('.off-sum', dlg).textContent = ACADEMY.price - promo.price; }
+    total.textContent = promo ? promo.price : ACADEMY.price;
+  };
+  const apply = async () => {
+    const c = code.value.trim().toUpperCase();
+    promo = null; note.className = 'code-note'; note.textContent = '';
+    if (!c) { showPrice(); return true; }
+    try {
+      const res = await fetch('api/promo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: c }) });
+      if (res.status === 404) { note.textContent = 'هذا الكود غير صحيح أو انتهى.'; note.classList.add('bad'); showPrice(); return false; }
+      const out = await res.json();
+      if (!res.ok) throw new Error();
+      promo = out; note.textContent = `تم تطبيق خصم ${out.percent}%`; showPrice(); return true;
+    } catch { note.textContent = 'لم نتحقق من الكود. حاول مرة ثانية.'; note.classList.add('bad'); showPrice(); return false; }
+  };
+  $('#apply').addEventListener('click', apply);
+  code.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+
   const fail = (msg, field) => { err.textContent = msg; field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake'); field.focus(); };
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const n = name.value.trim().replace(/\s+/g, ' '), v = email.value.trim().toLowerCase(), btn = $('button', form);
+    const n = name.value.trim().replace(/\s+/g, ' '), v = email.value.trim().toLowerCase(), btn = $('button[type=submit]', form);
     if (n.length < 2) return fail('اكتب اسمك كما تريده على الفاتورة', name);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return fail('اكتب إيميلك كاملاً، مثل name@example.com', email);
+    if (code.value.trim() && code.value.trim().toUpperCase() !== promo?.code && !(await apply())) return code.focus();
     err.textContent = ''; btn.disabled = true; btn.textContent = 'نؤكد طلبك…';
     try {
-      const res = await fetch('api/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: n, email: v, website: form.website.value }) });
+      const res = await fetch('api/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: n, email: v, code: promo?.code, website: form.website.value }) });
       const order = await res.json();
       if (!res.ok || !order.no) throw new Error();
-      const invoice = { no: order.no, date: order.date, name: n, email: v };
+      const invoice = { no: order.no, date: order.date, name: n, email: v, price: order.price, code: order.code };
       store.set(ACADEMY.key, v);
       Invoice.save(invoice);
       $('.pay', dlg).hidden = true; $('#co-title').textContent = 'فاتورتك';

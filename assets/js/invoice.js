@@ -1,6 +1,6 @@
 (() => {
   const KEY = 'fsa_invoice', ITEM = 'كورس Shopify الكامل', ITEM_SUB = '30 درساً + المساعد الذكي';
-  const money = () => `${ACADEMY.price} ليرة`;
+  const money = v => `${v} ليرة`, due = d => d.price ?? ACADEMY.price, cut = d => ACADEMY.price - due(d);
   const number = d => 'FSA-' + String(d.no).padStart(5, '0');
   const day = d => new Intl.DateTimeFormat('ar-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(d.date));
 
@@ -41,17 +41,24 @@
     text(ITEM, R, 540, '600 30px Plex');
     text(ITEM_SUB, R, 582, '400 22px Plex', '#586184');
     text('1', 400, 540, '400 28px Plex', '#14211b', 'center', 'ltr');
-    text(money(), L, 540, '600 30px Plex', '#14211b', 'left');
+    text(money(ACADEMY.price), L, 540, '600 30px Plex', '#14211b', 'left');
     line(622, [8, 8]);
+    if (cut(d) > 0) {
+      text('خصم', R, 664, '400 26px Plex', '#0c8a55');
+      text(d.code, R - 80, 664, '600 26px Plex', '#0c8a55', 'right', 'ltr');
+      text('−' + money(cut(d)), L, 664, '600 28px Plex', '#0c8a55', 'left');
+      x.translate(0, 56);
+    }
 
     text('المجموع المطلوب', R, 700, '700 36px Plex');
-    text(money(), L, 706, '700 56px Plex', '#14211b', 'left');
+    text(money(due(d)), L, 706, '700 56px Plex', '#14211b', 'left');
 
     x.save(); x.translate(W / 2, 848); x.rotate(-.1); x.setLineDash([]);
     x.strokeStyle = '#c2571a'; x.lineWidth = 6; x.beginPath(); x.roundRect(-190, -58, 380, 104, 18); x.stroke();
     text('بانتظار الدفع', 0, 12, '700 44px Plex', '#c2571a', 'center');
     x.restore();
 
+    x.setTransform(1, 0, 0, 1, 0, 0);
     line(970, [8, 8]);
     text('هذه فاتورة طلب، وليست إيصالاً بأن المبلغ دُفع.', W / 2, 1026, '400 24px Plex', '#586184', 'center');
     text('محتوى تعليمي مستقل، غير تابع لشركة Shopify ولا معتمد منها.', W / 2, 1070, '400 22px Plex', '#586184', 'center');
@@ -77,23 +84,24 @@
         <div class="inv-head"><div><b>أكاديمية المتجر الأول</b><small>كورس شوبيفاي بالعربي</small></div><h4>فاتورة<small class="f-no"></small></h4></div>
         <div class="inv-to"><small>فاتورة إلى · <time class="f-date"></time></small><strong class="f-name"></strong><span class="f-email"></span></div>
         <table class="inv-table"><thead><tr><th>البند</th><th>الكمية</th><th>المبلغ</th></tr></thead>
-          <tbody><tr><td>${ITEM.replace('Shopify', '<bdi>Shopify</bdi>')}<br><small>${ITEM_SUB}</small></td><td>1</td><td>${money()}</td></tr></tbody></table>
-        <div class="inv-total"><span>المجموع المطلوب</span><span>${money()}</span></div>
+          <tbody><tr><td>${ITEM.replace('Shopify', '<bdi>Shopify</bdi>')}<br><small>${ITEM_SUB}</small></td><td>1</td><td>${money(ACADEMY.price)}</td></tr>${cut(d) > 0 ? `<tr class="cut"><td>خصم <bdi class="f-code"></bdi></td><td></td><td>−${money(cut(d))}</td></tr>` : ''}</tbody></table>
+        <div class="inv-total"><span>المجموع المطلوب</span><span>${money(due(d))}</span></div>
         <p class="stamp">بانتظار الدفع</p>
         <p class="inv-note">هذه فاتورة طلب، وليست إيصالاً بأن المبلغ دُفع.</p>
       </article></div>
       <div class="inv-actions">
         <a class="btn pay-link"></a>
         <button type="button" class="btn alt save">احفظ الفاتورة</button>
-        ${next ? '<a class="btn alt" href="learn.html">ابدأ الدرس الأول</a>' : ''}
+        ${next ? '<a class="btn alt" href="learn.html">وقّع الإقرار وابدأ الدروس</a>' : ''}
       </div>
     </div>`;
     const $ = s => host.querySelector(s), box = $('.printer');
     $('.f-no').textContent = number(d); $('.f-date').textContent = day(d);
+    if ($('.f-code')) $('.f-code').textContent = d.code;
     $('.f-name').textContent = d.name; $('.f-email').textContent = d.email;
 
     const pay = $('.pay-link');
-    if (ACADEMY.payUrl) { pay.href = ACADEMY.payUrl; pay.target = '_blank'; pay.rel = 'noopener'; pay.textContent = `ادفع ${money()}`; }
+    if (ACADEMY.payUrl) { pay.href = ACADEMY.payUrl; pay.target = '_blank'; pay.rel = 'noopener'; pay.textContent = `ادفع ${money(due(d))}`; }
     else { pay.setAttribute('aria-disabled', 'true'); pay.textContent = 'رابط الدفع قيد التجهيز'; }
 
     let blob;
