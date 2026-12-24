@@ -1,7 +1,7 @@
 window.ACADEMY = {
   videoBase: 'videos/',
   key: 'fsa_access',
-  price: 500,
+  price: 1200,
   payUrl: '', // payment page link; the invoice's pay button stays off until this is set
 };
 window.mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

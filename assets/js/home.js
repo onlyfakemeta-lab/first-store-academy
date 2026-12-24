@@ -91,7 +91,7 @@
       if (res.status === 404) { note.textContent = 'هذا الكود غير صحيح أو انتهى.'; note.classList.add('bad'); showPrice(); return false; }
       const out = await res.json();
       if (!res.ok) throw new Error();
-      promo = out; note.textContent = `تم تطبيق خصم ${out.percent}%`; showPrice(); return true;
+      promo = out; note.textContent = `تم تطبيق الكود: السعر ${out.price} ليرة`; showPrice(); return true;
     } catch { note.textContent = 'لم نتحقق من الكود. حاول مرة ثانية.'; note.classList.add('bad'); showPrice(); return false; }
   };
   $('#apply').addEventListener('click', apply);

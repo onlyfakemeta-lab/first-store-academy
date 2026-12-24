@@ -11,9 +11,9 @@ export default async function handler(req, res) {
   if (!/^[A-Z0-9]{2,24}$/.test(code)) return res.status(404).json({ error: 'code' });
   if (!sql) return res.status(503).json({ error: 'database' });
   try {
-    const [promo] = await sql`select percent from promo_codes where code = ${code} and active`;
+    const [promo] = await sql`select percent, price from promo_codes where code = ${code} and active`;
     if (!promo) return res.status(404).json({ error: 'code' });
-    return res.status(200).json({ ok: true, code, percent: promo.percent, price: priceWith(promo.percent), was: PRICE });
+    return res.status(200).json({ ok: true, code, price: priceWith(promo), was: PRICE });
   } catch (e) {
     console.error('promo failed', e.code || e.message);
     return res.status(500).json({ error: 'server' });

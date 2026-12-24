@@ -18,9 +18,9 @@ export default async function handler(req, res) {
   try {
     let price = PRICE;
     if (code) {
-      const [promo] = /^[A-Z0-9]{2,24}$/.test(code) ? await sql`select percent from promo_codes where code = ${code} and active` : [];
+      const [promo] = /^[A-Z0-9]{2,24}$/.test(code) ? await sql`select percent, price from promo_codes where code = ${code} and active` : [];
       if (!promo) return res.status(400).json({ error: 'code' });
-      price = priceWith(promo.percent);
+      price = priceWith(promo);
     }
     // One order per email: ordering again returns the same number, date and price. The stored name is never sent back.
     const [order] = await sql`insert into students (email, name, promo_code, price) values (${email}, ${name}, ${code || null}, ${price})
