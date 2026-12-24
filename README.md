@@ -6,3 +6,4 @@
 - المساعد يستخدم Vercel AI Gateway بتوثيق المشروع نفسه (بدون مفتاح). ترتيب النماذج والحدود في `api/chat.js`.
 - رابط الدفع: `payUrl` في `assets/js/common.js`.
 - الفيديوهات في `videos/`.
+- مرشد الزائر: `assets/js/guide.js`، وتسجيلاته في `assets/audio/guide/`.

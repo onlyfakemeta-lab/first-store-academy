@@ -13,7 +13,7 @@ window.confetti = function (host = document.body) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const c = document.createElement('canvas'); c.className = 'confetti'; host.appendChild(c);
   const x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight;
-  const colors = ['#2fd08c', '#ffd23f', '#2457e6', '#ff6b4a', '#0a1230'];
+  const colors = ['#2fd08c', '#ffd23f', '#0b6a47', '#ff6b4a', '#14211b'];
   const P = Array.from({ length: 140 }, (_, i) => ({ x: W / 2, y: H * .55, vx: (Math.random() - .5) * 16, vy: -Math.random() * 17 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, c: colors[i % 5] }));
   let n = 0;
   (function step() {

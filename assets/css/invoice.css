@@ -1,7 +1,7 @@
 /* dialog shell, shared by both pages */
-dialog{border:0;padding:0;width:min(460px,100% - 24px);max-height:calc(100dvh - 24px);border-radius:24px;margin:auto;background:#fff;color:var(--ink);box-shadow:0 40px 100px rgba(0,0,0,.45);overflow:auto}
+dialog{border:0;padding:0;width:min(460px,100% - 24px);max-height:calc(100dvh - 24px);border-radius:14px;margin:auto;background:#fff;color:var(--ink);box-shadow:0 40px 100px rgba(0,0,0,.45);overflow:auto}
 dialog[open]{animation:sheet .55s var(--ease)}
-dialog::backdrop{background:rgba(7,11,32,.72);backdrop-filter:blur(6px);animation:fade .4s}
+dialog::backdrop{background:rgba(12,22,17,.6);animation:fade .4s}
 @keyframes sheet{from{opacity:0;transform:translateY(60px) scale(.95)}}
 @keyframes fade{from{opacity:0}}
 .sheet{padding:26px 24px 28px}
@@ -22,9 +22,9 @@ canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:non
 .printing .paper{animation:print 3.4s linear both}
 @keyframes print{0%{translate:0 -101%}14%{translate:0 -84%}19%{translate:0 -84%}33%{translate:0 -66%}38%{translate:0 -66%}52%{translate:0 -47%}57%{translate:0 -47%}71%{translate:0 -28%}76%{translate:0 -28%}90%{translate:0 -9%}93%{translate:0 -9%}100%{translate:0 0}}
 .inv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
-.inv-head b{font-family:Alexandria;font-size:.95rem}
+.inv-head b{font-family:Plex;font-size:.95rem}
 .inv-head small,.inv-to small{display:block;color:var(--mute);font-size:.78rem}
-.inv-head h4{font-family:Alexandria;font-size:1.5rem;line-height:1.1;text-align:left}
+.inv-head h4{font-family:Plex;font-size:1.5rem;line-height:1.1;text-align:left}
 .inv-head h4 small{font-family:Plex;font-weight:600;direction:ltr}
 .inv-to{padding:14px 0;border-bottom:1px dashed #c3c9de;overflow-wrap:anywhere}
 .inv-to strong{display:block;font-size:1.05rem}
@@ -34,9 +34,9 @@ canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:non
 .inv-table td{padding:10px 0;vertical-align:top;border-bottom:1px dashed #c3c9de}
 .inv-table th:last-child,.inv-table td:last-child{text-align:left;white-space:nowrap}
 .inv-table th:nth-child(2),.inv-table td:nth-child(2){text-align:center;padding-inline:8px}
-.inv-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;font-family:Alexandria;font-weight:800}
-.inv-total span:last-child{font-size:1.5rem;white-space:nowrap}
-.stamp{width:max-content;margin:16px auto 0;border:3px solid #c2571a;color:#c2571a;border-radius:10px;padding:2px 18px;font-family:Alexandria;font-weight:800;rotate:-6deg}
+.inv-total{display:flex;gap:10px;justify-content:space-between;align-items:baseline;padding-top:12px;font-family:Plex;font-weight:700}
+.inv-total span{font-size:.95rem;white-space:nowrap}.inv-total span:last-child{font-size:1.4rem;white-space:nowrap}
+.stamp{width:max-content;margin:16px auto 0;border:3px solid #c2571a;color:#c2571a;border-radius:10px;padding:2px 18px;font-family:Plex;font-weight:700;rotate:-6deg}
 .printed .stamp{animation:thud .45s var(--ease) both}
 .printing .stamp{opacity:0}
 @keyframes thud{from{opacity:0;scale:2.2}60%{scale:.94}}
@@ -47,6 +47,4 @@ canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:non
 @keyframes rise{from{opacity:0;translate:0 12px}}
 .inv-actions .btn{width:100%}
 .btn.alt{background:var(--paper);color:var(--ink);border:2px solid var(--line)}
-.btn.alt::after{display:none}
-.inv-actions .btn[aria-disabled=true]{background:#e6e9f4;color:var(--mute);cursor:default;box-shadow:none;transform:none}
-.inv-actions .btn[aria-disabled=true]::after{display:none}
+.inv-actions .btn[aria-disabled=true]{background:#e6ebe8;color:var(--mute);cursor:default;box-shadow:none;transform:none}

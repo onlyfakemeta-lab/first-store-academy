@@ -4,92 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>أكاديمية المتجر الأول — كورس شوبيفاي بالعربي</title>
-<meta name="description" content="كورس شوبيفاي بالعربي من الصفر: 30 درساً مسجّلة من داخل لوحة Shopify، مع مساعد ذكي.">
+<meta name="description" content="كورس شوبيفاي بالعربي للمبتدئين: 30 درساً من داخل لوحة Shopify. شاهد ثلاثة دروس كاملة قبل أن تشتري.">
 <meta property="og:title" content="أكاديمية المتجر الأول — كورس شوبيفاي بالعربي">
-<meta property="og:description" content="30 درساً بالعربي من داخل لوحة Shopify الحقيقية، مع مساعد ذكي.">
+<meta property="og:description" content="شاهد ثلاثة دروس كاملة من الكورس، بدون تسجيل، ثم قرّر.">
 <meta property="og:image" content="/assets/img/posters/L07.jpg">
-<meta name="theme-color" content="#0a1230">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%232fd08c'/%3E%3Cpath d='M7 9h10l-.7 9H7.700L7 9Zm2.500 0V7.500a2.500 2.500 0 0 1 5 0V9' fill='none' stroke='%2304291a' stroke-width='1.800'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/fonts/alexandria-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%230b6a47'/%3E%3Cpath d='M7 9h10l-.7 9H7.700L7 9Zm2.500 0V7.500a2.500 2.500 0 0 1 5 0V9' fill='none' stroke='%23ffffff' stroke-width='1.800'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/home.css">
 <link rel="stylesheet" href="assets/css/invoice.css">
 <link rel="stylesheet" href="assets/css/chat.css">
 </head>
-<body>
-<header class="top"><div class="wrap"><a class="brand" href="./"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></i>أكاديمية المتجر الأول</a><button class="btn" data-checkout>احصل على الكورس</button></div><div class="progress"></div></header>
+<body class="home">
+<header class="top"><div class="wrap"><a class="brand" href="./"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></i>أكاديمية المتجر الأول</a><nav><a href="#lessons">الدروس</a><a href="#price">السعر</a><a href="#faq">الأسئلة</a></nav><button class="btn" data-checkout>اشترِ الكورس</button></div></header>
 
 <main>
-<section class="hero">
+<section class="hero wrap">
+  <div class="pitch">
+    <h1>شاهد ثلاثة دروس كاملة، ثم قرّر.</h1>
+    <p class="lead">كورس <bdi>Shopify</bdi> بالعربي للمبتدئين: 30 درساً من داخل لوحة التحكم الحقيقية. جرّبه هنا بدون تسجيل. وإن أعجبك، فالكورس كله بـ <b>1200 ليرة</b>، دفعة واحدة.</p>
+    <button class="btn" id="play">شاهد درساً الآن</button>
+  </div>
+  <div class="try">
+    <div class="screen"><video id="v" controls playsinline preload="none"></video></div>
+    <div class="free" id="free" role="group" aria-label="الدروس المفتوحة"></div>
+  </div>
+</section>
+
+<section class="lessons" id="lessons">
   <div class="wrap">
+    <h2>كل دروس الكورس، بمدة كل درس</h2>
+    <p class="sub">30 درساً، مدتها معاً حوالي 37 دقيقة. أغلبها دقيقة أو أقل، وكل درس يشرح شيئاً واحداً.</p>
+    <div class="cols">
+      <figure class="peek"><div class="frame"><video id="peek" muted loop playsinline preload="none"></video></div><figcaption id="peek-cap"></figcaption></figure>
+      <ol class="toc" id="toc"></ol>
+    </div>
+  </div>
+</section>
+
+<section class="wrap deal" id="price">
+  <h2>على ماذا تحصل مقابل 1200 ليرة؟</h2>
+  <div class="ledger">
     <div>
-      <p class="kicker"><b></b>كورس <bdi>Shopify</bdi> بالعربي، من الصفر</p>
-      <h1><span class="w">افتح</span> <span class="w" style="animation-delay:.08s">متجرك،</span><br><span class="w" style="animation-delay:.2s">وشاهد</span> <span class="w mark" style="animation-delay:.3s">كل خطوة<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M197 7C140 2 70 2 4 9"/></svg></span> <span class="w" style="animation-delay:.4s">بعينك</span></h1>
-      <p class="lead">30 درساً قصيراً، مسجّلة من داخل لوحة <bdi>Shopify</bdi> الحقيقية: من إنشاء الحساب حتى خطة أول 30 يوماً بعد الإطلاق.</p>
-      <div class="price"><span class="now">1200 ليرة</span><small>الكورس كاملاً: 30 درساً ومساعد ذكي يجيب عن أسئلتك.</small></div>
-      <div class="cta-row"><button class="btn" data-checkout>احصل على الكورس</button><a class="ghost" href="#inside">شاهد من الداخل</a></div>
+      <h3>يشمله السعر</h3>
+      <ul class="yes"><li>الدروس الثلاثون كاملة، على الموبايل أو الكمبيوتر</li><li>مساعد ذكي لأسئلة <bdi>Shopify</bdi>، حتى 25 سؤالاً في اليوم</li><li>فاتورة باسمك تحفظها عندك</li></ul>
     </div>
-    <div class="stage">
-      <div class="screen"><video src="assets/img/hero.mp4" poster="assets/img/hero.jpg" autoplay muted loop playsinline aria-label="لقطات من دروس الكورس داخل لوحة Shopify"></video></div>
-      <div class="chip c1"><i></i>أضف أول منتج</div>
-      <div class="chip c2"><i></i>اضبط الدفع</div>
-      <div class="chip c3"><i></i>أطلق المتجر</div>
-      <p class="rec">تسجيلات حقيقية من الدروس</p>
+    <div>
+      <h3>لا يشمله السعر</h3>
+      <ul class="no"><li>اشتراك <bdi>Shopify</bdi> الشهري، وتدفعه لشركة <bdi>Shopify</bdi> مباشرة</li><li>الدومين والتطبيقات المدفوعة</li><li>ضمان مبيعات. الكورس يعلّمك بناء المتجر وإدارته، والبيع يعتمد على منتجك وتسويقك</li></ul>
     </div>
   </div>
+  <p class="notfor"><b>لا تشترِ هذا الكورس إن كان متجرك يعمل ويبيع.</b> هو مصمم لمن يبدأ من الصفر، وستجد أغلب دروسه معروفة لك.</p>
 </section>
 
-<div class="ticker" aria-hidden="true"><div><span>Products</span><span>Orders</span><span>Customers</span><span>Discounts</span><span>Payments</span><span>Shipping</span><span>Themes</span><span>Domains</span><span>Markets</span><span>Analytics</span><span>Apps</span><span>Policies</span><span>Products</span><span>Orders</span><span>Customers</span><span>Discounts</span><span>Payments</span><span>Shipping</span><span>Themes</span><span>Domains</span><span>Markets</span><span>Analytics</span><span>Apps</span><span>Policies</span></div></div>
-
-<section class="block">
-  <div class="wrap stats rv">
-    <div class="stat"><b data-count="30">30</b><span>درساً بالعربي</span></div>
-    <div class="stat"><b data-count="10">10</b><span>فصول مرتبة</span></div>
-    <div class="stat"><b data-count="37">37</b><span>دقيقة بدون حشو</span></div>
-    <div class="stat hot"><b data-count="1200">1200</b><span>ليرة للكورس كاملاً</span></div>
-  </div>
-</section>
-
-<section class="block" id="inside" style="padding-top:0">
-  <div class="wrap head rv"><div><h2>من داخل الكورس</h2><p class="sub">هذا ما ستراه على الشاشة: لوحة <bdi>Shopify</bdi> نفسها، مع تكبير على المكان الذي تضغط فيه وشرح بالعربي.</p></div>
-    <div class="arrows"><button data-move="1" aria-label="السابق">→</button><button data-move="-1" aria-label="التالي">←</button></div></div>
-  <div class="strip" id="strip"><figure class="shot"><div class="frame"><img src="assets/img/shots/dashboard.jpg" alt="تسجيل من لوحة Shopify: لوحة المنتجات" loading="lazy" draggable="false" width="1200" height="636"></div><figcaption>لوحة المنتجات<span>أين يعيش كل ما تبيعه</span></figcaption></figure><figure class="shot"><div class="frame"><img src="assets/img/shots/product.jpg" alt="تسجيل من لوحة Shopify: إضافة منتج" loading="lazy" draggable="false" width="1200" height="636"></div><figcaption>إضافة منتج<span>العنوان والصور والوصف خطوة خطوة</span></figcaption></figure><figure class="shot"><div class="frame"><img src="assets/img/shots/options.jpg" alt="تسجيل من لوحة Shopify: المقاسات والألوان" loading="lazy" draggable="false" width="1200" height="636"></div><figcaption>المقاسات والألوان<span>منتج واحد بعدة خيارات</span></figcaption></figure><figure class="shot"><div class="frame"><img src="assets/img/shots/payments.jpg" alt="تسجيل من لوحة Shopify: بوابات الدفع" loading="lazy" draggable="false" width="1200" height="636"></div><figcaption>بوابات الدفع<span>كيف تصلك أموالك</span></figcaption></figure><figure class="shot"><div class="frame"><img src="assets/img/shots/discount.jpg" alt="تسجيل من لوحة Shopify: أكواد الخصم" loading="lazy" draggable="false" width="1200" height="636"></div><figcaption>أكواد الخصم<span>عرض يجذب أول زبون</span></figcaption></figure><figure class="shot"><div class="frame"><img src="assets/img/shots/domain.jpg" alt="تسجيل من لوحة Shopify: الدومين" loading="lazy" draggable="false" width="1200" height="636"></div><figcaption>الدومين<span>رابط متجرك الخاص</span></figcaption></figure><figure class="shot"><div class="frame"><img src="assets/img/shots/analytics.jpg" alt="تسجيل من لوحة Shopify: التحليلات" loading="lazy" draggable="false" width="1200" height="636"></div><figcaption>التحليلات<span>الأرقام التي تتابعها</span></figcaption></figure></div>
-</section>
-
-<section class="block" id="path-section">
+<section class="pay-how">
   <div class="wrap">
-    <div class="rv"><h2>طريقك من الصفر إلى متجر مفتوح</h2><p class="sub">عشرة فصول بالترتيب. افتح أي فصل لترى دروسه.</p></div>
-    <ol class="path" id="path"><li class="fill" aria-hidden="true"></li></ol>
+    <h2>كيف يتم الدفع؟</h2>
+    <ol class="steps">
+      <li><h3>تكتب اسمك وإيميلك</h3><p>لا يُخصم منك شيء في هذه الخطوة.</p></li>
+      <li><h3>تصدر فاتورتك</h3><p>باسمك ورقمها وتاريخها والمبلغ المطلوب. احفظها صورة عندك.</p></li>
+      <li><h3>تدفع من زر الدفع في الفاتورة</h3><p>يفتح صفحة الدفع. هذا الموقع نفسه لا يطلب رقم بطاقتك ولا يحفظه.</p></li>
+    </ol>
+    <div class="buy"><div><strong>1200 ليرة</strong><span>دفعة واحدة، بدون اشتراك</span></div><button class="btn" data-checkout>اشترِ الكورس</button></div>
   </div>
 </section>
 
-<section class="block" style="padding-top:0">
-  <div class="wrap offer rv" id="offer">
-    <h2>الكورس كامل مع المساعد الذكي</h2>
-    <div class="price"><span class="now">1200 ليرة</span></div>
-    <ul class="gets"><li>الدروس الثلاثون كلها</li><li>تشاهدها على الموبايل أو الكمبيوتر</li><li>تكمل من حيث توقفت</li><li>مساعد ذكي لأسئلة <bdi>Shopify</bdi></li><li>فاتورة باسمك</li></ul>
-    <button class="btn" data-checkout>احصل على الكورس</button>
-  </div>
-</section>
-
-<section class="block" style="padding-top:0">
-  <div class="wrap">
-    <h2 class="rv">أسئلة قبل أن تبدأ</h2>
-    <div class="faq rv">
-      <details><summary>هل أحتاج خبرة سابقة؟</summary><p>لا. يبدأ الكورس من تعريف <bdi>Shopify</bdi> وإنشاء الحساب.</p></details>
-      <details><summary>هل <bdi>Shopify</bdi> نفسه مجاني؟</summary><p>لا. سعر الكورس لا يشمل اشتراك <bdi>Shopify</bdi>، فهو خدمة مدفوعة لها تجربة أولية وخطط شهرية. الدرس الثاني يشرح الأسعار.</p></details>
-      <details><summary>هل تضمنون لي مبيعات؟</summary><p>لا. الكورس يعلّمك كيف تبني المتجر وتديره، أما المبيعات فتعتمد على منتجك وتسويقك.</p></details>
-      <details><summary>كيف أدفع؟</summary><p>تكمل الطلب فتصدر فاتورة باسمك، ومنها تنتقل إلى صفحة الدفع.</p></details>
-      <details><summary>ما هو المساعد الذكي؟</summary><p>مساعد يجيب عن أسئلة <bdi>Shopify</bdi> ومتجرك فقط، حتى 25 سؤالاً في اليوم. أسئلتك تُحفظ وتُرسل إلى خدمة ذكاء اصطناعي لتوليد الإجابة، فلا تكتب فيها كلمات سر أو معلومات خاصة.</p></details>
-      <details><summary>ماذا تفعلون باسمي وإيميلي؟</summary><p>نحفظهما لإصدار فاتورتك ومعرفة من انضم إلى الكورس. لا نبيعهما ولا نرسلهما لجهة أخرى لأغراض إعلانية.</p></details>
-    </div>
+<section class="wrap" id="faq">
+  <h2>أسئلة قبل الشراء</h2>
+  <div class="faq">
+    <details><summary>هل أحتاج خبرة سابقة؟</summary><p>لا. يبدأ الكورس من تعريف <bdi>Shopify</bdi> وإنشاء الحساب.</p></details>
+    <details><summary>هل <bdi>Shopify</bdi> نفسه مجاني؟</summary><p>لا. هو خدمة مدفوعة لها تجربة أولية وخطط شهرية. الدرس الثاني يشرح الخطط.</p></details>
+    <details><summary>ما هو المساعد الذكي؟</summary><p>برنامج ذكاء اصطناعي يجيب عن أسئلة <bdi>Shopify</bdi> ومتجرك فقط، وقد يخطئ أحياناً. الأسئلة المكتوبة تُحفظ وتُرسل إلى خدمة ذكاء اصطناعي لتوليد الإجابة، فلا تكتب فيها كلمات سر أو معلومات خاصة.</p></details>
+    <details><summary>ماذا تفعلون باسمي وإيميلي؟</summary><p>نحفظهما لإصدار فاتورتك ومعرفة من انضم إلى الكورس. لا نبيعهما ولا نرسلهما لجهة أخرى لأغراض إعلانية.</p></details>
   </div>
 </section>
 </main>
 
 <footer><div class="wrap"><a class="brand" href="./"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></i>أكاديمية المتجر الأول</a><p>محتوى تعليمي مستقل، غير تابع لشركة Shopify ولا معتمد منها. الأسعار والشاشات قد تتغير.</p></div></footer>
-
-<div class="dock"><div>1200 ليرة</div><button class="btn" data-checkout>احصل على الكورس</button></div>
 
 <dialog id="checkout" aria-labelledby="co-title">
   <div class="sheet">
@@ -119,5 +111,6 @@
 <script src="assets/js/invoice.js"></script>
 <script src="assets/js/home.js"></script>
 <script src="assets/js/chat.js"></script>
+<script src="assets/js/guide.js"></script>
 </body>
 </html>

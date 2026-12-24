@@ -8,11 +8,11 @@
 
   // Draws the invoice to a picture, so it can be kept in the phone's gallery or files.
   async function picture(d) {
-    await Promise.all(['800 40px Alexandria', '400 24px Plex', '600 24px Plex'].flatMap(f => [document.fonts.load(f, 'فاتورة'), document.fonts.load(f, 'FSA 1200')]));
+    await Promise.all(['700 40px Plex', '400 24px Plex', '600 24px Plex'].flatMap(f => [document.fonts.load(f, 'فاتورة'), document.fonts.load(f, 'FSA 1200')]));
     const c = document.createElement('canvas'), W = 1000, H = 1180, L = 80, R = W - 80;
     c.width = W; c.height = H;
     const x = c.getContext('2d');
-    const text = (s, px, y, font, color = '#0d1430', align = 'right', dir = 'rtl') => {
+    const text = (s, px, y, font, color = '#14211b', align = 'right', dir = 'rtl') => {
       x.font = font; x.fillStyle = color; x.textAlign = align; x.direction = dir; x.fillText(s, px, y, R - L);
     };
     const line = (y, dash, width = 2, color = '#c3c9de') => {
@@ -21,17 +21,17 @@
     x.fillStyle = '#fffdf8'; x.fillRect(0, 0, W, H);
     x.fillStyle = '#2fd08c'; x.fillRect(0, 0, W, 18);
 
-    text('أكاديمية المتجر الأول', R, 120, '800 36px Alexandria');
+    text('أكاديمية المتجر الأول', R, 120, '700 36px Plex');
     text('كورس شوبيفاي بالعربي', R, 164, '400 24px Plex', '#586184');
-    text('فاتورة', L, 126, '800 62px Alexandria', '#0d1430', 'left');
+    text('فاتورة', L, 126, '700 62px Plex', '#14211b', 'left');
     text(number(d), L, 172, '600 28px Plex', '#586184', 'left', 'ltr');
-    line(212, [], 4, '#0d1430');
+    line(212, [], 4, '#14211b');
 
     text('فاتورة إلى', R, 268, '400 22px Plex', '#586184');
     text(d.name, R, 316, '600 36px Plex');
-    text(d.email, R, 358, '400 26px Plex', '#0d1430', 'right', 'ltr');
+    text(d.email, R, 358, '400 26px Plex', '#14211b', 'right', 'ltr');
     text('التاريخ', L, 268, '400 22px Plex', '#586184', 'left');
-    text(day(d), L, 316, '600 28px Plex', '#0d1430', 'left');
+    text(day(d), L, 316, '600 28px Plex', '#14211b', 'left');
     line(404, [8, 8]);
 
     text('البند', R, 462, '400 22px Plex', '#586184');
@@ -40,16 +40,16 @@
     line(484, []);
     text(ITEM, R, 540, '600 30px Plex');
     text(ITEM_SUB, R, 582, '400 22px Plex', '#586184');
-    text('1', 400, 540, '400 28px Plex', '#0d1430', 'center', 'ltr');
-    text(money(), L, 540, '600 30px Plex', '#0d1430', 'left');
+    text('1', 400, 540, '400 28px Plex', '#14211b', 'center', 'ltr');
+    text(money(), L, 540, '600 30px Plex', '#14211b', 'left');
     line(622, [8, 8]);
 
-    text('المجموع المطلوب', R, 700, '800 36px Alexandria');
-    text(money(), L, 706, '800 56px Alexandria', '#0d1430', 'left');
+    text('المجموع المطلوب', R, 700, '700 36px Plex');
+    text(money(), L, 706, '700 56px Plex', '#14211b', 'left');
 
     x.save(); x.translate(W / 2, 848); x.rotate(-.1); x.setLineDash([]);
     x.strokeStyle = '#c2571a'; x.lineWidth = 6; x.beginPath(); x.roundRect(-190, -58, 380, 104, 18); x.stroke();
-    text('بانتظار الدفع', 0, 12, '800 44px Alexandria', '#c2571a', 'center');
+    text('بانتظار الدفع', 0, 12, '700 44px Plex', '#c2571a', 'center');
     x.restore();
 
     line(970, [8, 8]);

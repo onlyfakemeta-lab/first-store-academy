@@ -1,56 +1,65 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Curriculum
-  const path = $('#path');
-  COURSE.forEach(c => {
-    const li = document.createElement('li'); li.className = 'ch rv';
-    li.innerHTML = `<span class="dot">${c.n}</span><details><summary><h3>${c.title}</h3><p>${c.outcome}</p><i aria-hidden="true">+</i></summary>
-      <ul>${c.lessons.map(l => `<li><span>${l.title}</span><span>${mmss(l.sec)}</span></li>`).join('')}</ul></details>`;
-    path.appendChild(li);
-  });
-
-  // Reveal + counters
   const count = el => {
-    const to = +el.dataset.count, from = +(el.dataset.from || 0), t0 = performance.now(), dur = 1500;
-    const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    const to = +el.dataset.count, t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   };
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('on'); $$('[data-count]', e.target).forEach(count); io.unobserve(e.target);
-  }), { threshold: .2 });
-  $$('.rv').forEach(el => io.observe(el));
 
-  // Scroll: header, progress, path line, dock
-  const top = $('.top'), bar = $('.progress'), fill = $('.fill'), dock = $('.dock'), hero = $('.hero'), offer = $('#offer'), chs = $$('.ch');
-  const onScroll = () => {
-    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
-    top.classList.toggle('solid', y > 20); bar.style.transform = `scaleX(${max ? y / max : 0})`;
-    const r = path.getBoundingClientRect(), k = Math.max(0, Math.min(1, (innerHeight * .65 - r.top) / r.height));
-    fill.style.transform = `scaleY(${k})`;
-    chs.forEach(li => li.classList.toggle('lit', li.getBoundingClientRect().top < innerHeight * .65));
-    const o = offer.getBoundingClientRect();
-    dock.classList.toggle('show', y > hero.offsetHeight * .75 && !(o.top < innerHeight && o.bottom > 0));
-  };
-  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
-
-  // Hero tilt follows the pointer
-  const screen = $('.screen');
-  if (!calm && matchMedia('(pointer: fine)').matches) hero.addEventListener('pointermove', e => {
-    screen.style.setProperty('--ry', `${9 + (e.clientX / innerWidth - .5) * -14}deg`);
-    screen.style.setProperty('--rx', `${4 + (e.clientY / innerHeight - .5) * -10}deg`);
+  // Open lessons: the whole video, no sign-up
+  const FREE = [['L07', 'أطول درس: خطوة خطوة من الاسم حتى النشر'], ['L01', 'أول درس في الكورس'], ['L14', 'مثال على الدروس القصيرة']];
+  const lessons = COURSE.flatMap(c => c.lessons), v = $('#v'), free = $('#free');
+  FREE.forEach(([id, note]) => {
+    const l = lessons.find(x => x.id === id);
+    free.insertAdjacentHTML('beforeend', `<button type="button" data-free="${id}" aria-pressed="false"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" stroke-width="2"/><path d="m11.500 9 8 5-8 5Z" fill="currentColor"/></svg><span>${l.title}<small>${note}</small></span><time>${mmss(l.sec)}</time></button>`);
   });
-  if (calm) $('.screen video').removeAttribute('autoplay'), $('.screen video').pause();
+  const watch = (id, play = true) => {
+    $$('button', free).forEach(b => b.setAttribute('aria-pressed', b.dataset.free === id));
+    if (v.dataset.id !== id) { v.dataset.id = id; v.poster = `assets/img/posters/${id}.jpg`; v.src = `${ACADEMY.videoBase}${id}.mp4`; }
+    if (!play) return;
+    const r = v.getBoundingClientRect();
+    if (r.top < 60 || r.bottom > innerHeight) scrollTo({ top: scrollY + r.top - 84, behavior: calm ? 'auto' : 'smooth' });
+    v.play().catch(() => {});
+  };
+  window.watchFree = watch;
+  watch('L07', false);
+  $('#play').addEventListener('click', () => watch(v.dataset.id));
+  document.addEventListener('click', e => { const b = e.target.closest('[data-free]'); if (b) watch(b.dataset.free); });
+  v.addEventListener('timeupdate', () => { if (v.duration) $(`[data-free="${v.dataset.id}"]`, free).style.setProperty('--at', v.currentTime / v.duration); });
 
-  // Screenshot strip
-  const strip = $('#strip');
-  $$('[data-move]').forEach(b => b.addEventListener('click', () => strip.scrollBy({ left: +b.dataset.move * Math.min(innerWidth * .82, 540), behavior: 'smooth' })));
-  let down = null;
-  strip.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { down = { x: e.clientX, s: strip.scrollLeft }; strip.style.scrollSnapType = 'none'; e.preventDefault(); } });
-  addEventListener('pointermove', e => { if (down) strip.scrollLeft = down.s - (e.clientX - down.x); });
-  addEventListener('pointerup', () => { down = null; strip.style.scrollSnapType = ''; });
+  // Contents, with a real recording that follows the chapter being read
+  const CLIPS = ['L03', 'L05', 'L07', 'L12', 'L14', 'L17', 'L20', 'L23', 'L27', 'L29'];
+  const toc = $('#toc'), peek = $('#peek'), cap = $('#peek-cap');
+  COURSE.forEach(c => {
+    toc.insertAdjacentHTML('beforeend', `<li data-ch="${c.n}"><div><h3>${c.n}. ${c.title}</h3><p>${c.outcome}</p></div><ul>${c.lessons.map(l => {
+      const open = FREE.some(f => f[0] === l.id);
+      return `<li><span>${l.n}</span>${open ? `<button type="button" data-free="${l.id}">${l.title} (شاهده الآن)</button>` : `<span>${l.title}</span>`}<time>${mmss(l.sec)}</time></li>`;
+    }).join('')}</ul></li>`);
+  });
+  const chapters = $$('#toc > li');
+  let near = false, now = 0;
+  const showClip = n => {
+    if (n === now) return;
+    now = n;
+    chapters.forEach(li => li.classList.toggle('now', +li.dataset.ch === n));
+    const l = lessons.find(x => x.id === CLIPS[n - 1]);
+    peek.poster = `assets/img/clips/c${n}.jpg`; peek.src = `assets/img/clips/c${n}.mp4`;
+    peek.classList.remove('in'); void peek.offsetWidth; peek.classList.add('in');
+    peek.setAttribute('aria-label', `لقطة من درس ${l.title}`);
+    cap.textContent = `لقطة من الدرس ${l.n}: ${l.title}`;
+    if (near && !calm) peek.play().catch(() => {});
+  };
+  const follow = () => {
+    const line = innerWidth < 980 ? $('.peek').getBoundingClientRect().bottom + 60 : innerHeight * .45;
+    const at = chapters.filter(li => li.getBoundingClientRect().top < line).pop() || chapters[0];
+    showClip(+at.dataset.ch);
+  };
+  new IntersectionObserver(([e]) => {
+    near = e.isIntersecting;
+    if (near) { follow(); if (!calm) peek.play().catch(() => {}); } else peek.pause();
+  }, { rootMargin: '200px' }).observe(toc);
+  addEventListener('scroll', () => { if (near) follow(); }, { passive: true });
 
   // Checkout
   const dlg = $('#checkout'), order = $('.order', dlg), form = $('form', dlg), err = $('.err', dlg), name = $('#name'), email = $('#email'), total = $('#total'), has = () => store.get(ACADEMY.key);

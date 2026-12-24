@@ -1,12 +1,12 @@
-.ai-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:26;display:flex;align-items:center;gap:9px;border:0;border-radius:99px;padding:12px 18px 12px 20px;background:var(--sun);color:var(--night);font-family:Alexandria,Plex,sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 14px 34px rgba(10,18,48,.32);transition:bottom .45s var(--ease),transform .25s var(--ease)}
+.ai-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:26;display:flex;align-items:center;gap:9px;border:0;border-radius:99px;padding:12px 18px 12px 20px;background:var(--sun);color:var(--night);font-family:Plex,system-ui,sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 14px 34px rgba(10,18,48,.32);transition:bottom .45s var(--ease),transform .25s var(--ease)}
 .ai-fab:hover{transform:translateY(-3px)}
 .ai-fab svg{width:22px;height:22px}
 .ai{position:fixed;z-index:40;right:18px;bottom:82px;width:390px;height:min(580px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#fff;color:var(--ink);border-radius:22px;box-shadow:0 30px 80px rgba(7,11,32,.45);overflow:hidden;animation:ai-in .4s var(--ease)}
 .ai[hidden],.ai [hidden]{display:none}
 @keyframes ai-in{from{opacity:0;translate:0 24px;scale:.96}}
 .ai>header{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--night);color:#fff;padding:13px 16px}
-.ai>header b{display:block;font-family:Alexandria}
-.ai>header small{color:#aab4dc;font-size:.78rem}
+.ai>header b{display:block;font-family:Plex}
+.ai>header small{color:#b4c3ba;font-size:.78rem}
 .ai-x{border:0;background:rgba(255,255,255,.12);color:#fff;width:36px;height:36px;border-radius:11px;font-size:1.3rem;line-height:1;cursor:pointer}
 .ai-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--paper)}
 .ai-msg{max-width:88%;padding:9px 13px;border-radius:16px;font-size:.93rem;line-height:1.75;overflow-wrap:anywhere;animation:ai-in .3s var(--ease)}
@@ -33,3 +33,29 @@
   body:has(.dock.show) .ai-fab{bottom:calc(94px + env(safe-area-inset-bottom))}
   body.ai-open .ai-fab{visibility:hidden}
 }
+
+/* visitor guide on the home page */
+.home .ai-fab{background:#fff;color:var(--ink);border:1px solid #b9c5be;box-shadow:0 6px 20px rgba(20,33,27,.16);border-radius:10px;font-weight:600}
+.home .ai-fab svg{color:var(--mint)}
+.home .ai{border-radius:14px;border:1px solid var(--line);box-shadow:0 18px 50px rgba(20,33,27,.24)}
+.home .ai-msg.me{background:var(--mint)}
+.home .ai>header small{color:#b8c6be}
+.ai>header .g-mute{margin-inline-start:auto}
+.g-mute{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:8px;height:36px;padding:0 12px;font-size:.84rem;cursor:pointer;display:flex;align-items:center;gap:8px}
+.bars{display:inline-flex;align-items:center;gap:3px;height:16px}
+.bars i{width:3px;height:4px;border-radius:2px;background:currentColor}
+.talking .bars i{animation:talk .7s ease-in-out infinite alternate}
+.talking .bars i:nth-child(2){animation-delay:-.45s}.talking .bars i:nth-child(3){animation-delay:-.2s}.talking .bars i:nth-child(4){animation-delay:-.6s}
+@keyframes talk{to{height:16px}}
+.g-pick{display:grid;gap:8px;animation:ai-in .3s var(--ease)}
+.g-pick button{border:1px solid #b9c5be;background:#fff;border-radius:9px;padding:11px 14px;text-align:start;cursor:pointer;font-weight:600}
+.g-pick button:hover{border-color:var(--mint);color:var(--mint)}
+.g-pick .main{background:var(--mint);border-color:var(--mint);color:#fff}
+.g-pick .main:hover{color:#fff;filter:brightness(1.1)}
+.g-hello{position:fixed;z-index:27;right:18px;bottom:18px;width:min(370px,100% - 28px);background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 18px 50px rgba(20,33,27,.24);animation:ai-in .45s var(--ease)}
+.g-hello b{display:flex;align-items:center;gap:10px;color:var(--mint);margin-bottom:4px}
+.g-hello div{display:flex;gap:10px;margin-top:14px}
+.g-hello .btn{flex:1;padding:11px 14px;white-space:nowrap}
+.g-hello .later{border:0;background:none;color:var(--mute);cursor:pointer;padding:0 10px}
+@media (max-width:759px){.g-hello{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}.home .ai{border-radius:14px 14px 0 0}}
+body:has(.g-hello) .ai-fab{visibility:hidden}
