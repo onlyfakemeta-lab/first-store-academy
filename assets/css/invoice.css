@@ -49,3 +49,5 @@ canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:non
 .btn.alt{background:var(--paper);color:var(--ink);border:2px solid var(--line)}
 .inv-actions .btn[aria-disabled=true]{background:#e6ebe8;color:var(--mute);cursor:default;box-shadow:none;transform:none}
 .inv-table .cut td{color:#0c8a55;font-weight:600}
+.stamp.paid{border-color:#0c8a55;color:#0c8a55}
+.pay-link[hidden]{display:none}

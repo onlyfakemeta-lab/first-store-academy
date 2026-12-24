@@ -49,7 +49,7 @@ const GUEST_SYSTEM = `أنت مرشد كورس "أكاديمية المتجر ا
 - السعر 1200 ليرة، دفعة واحدة. يشمل الدروس، ومساعداً ذكياً لأسئلة Shopify (حتى 25 سؤالاً في اليوم)، وفاتورة بالاسم.
 - لا يشمل اشتراك Shopify ولا الدومين ولا التطبيقات المدفوعة، ولا يضمن مبيعات.
 - ثلاثة دروس مفتوحة كاملة أعلى الصفحة بدون تسجيل: الدرس 7 والدرس 1 والدرس 14.
-- الشراء: يكتب الاسم والإيميل، ثم تصدر فاتورة، ثم يدفع من زر الدفع في الفاتورة. وقبل أول درس يكتب اسمه ويوقّع إقراراً بأن الكورس تعليمي ولا يضمن أي ربح، ولا تفتح الدروس بدونه.
+- الشراء: يكتب الاسم والإيميل، ثم تصدر فاتورة، ثم يدفع من زر الدفع في الفاتورة بنفس الإيميل. تفتح الدروس بعد تأكيد وصول الدفع، والتأكيد يدوي ومدته غير منشورة. وقبل أول درس يكتب اسمه ويوقّع إقراراً بأن الكورس تعليمي ولا يضمن أي ربح.
 - الكورس للمبتدئين. من عنده متجر يعمل ويبيع لا يناسبه.
 - أي معلومة غير موجودة هنا، مثل سياسة الاسترجاع أو صاحب الكورس أو وسيلة التواصل أو وسائل الدفع أو الخصومات: قل إنها غير منشورة على الموقع.
 
@@ -71,8 +71,8 @@ export default async function handler(req, res) {
   let body;
   try { body = req.body || {}; } catch { return res.status(400).json({ error: 'body' }); }
 
-  const guest = body.guest === true;
-  const email = guest ? GUEST : String(body.email || '').trim().toLowerCase();
+  let guest = body.guest === true;
+  let email = guest ? GUEST : String(body.email || '').trim().toLowerCase();
   const chat = String(body.chat || '');
   const question = String(body.message || '').trim();
   const lesson = Number(body.lesson);
@@ -83,8 +83,9 @@ export default async function handler(req, res) {
   let id;
   try {
     if (!guest) {
-      const [student] = await sql`select 1 from students where email = ${email}`;
+      const [student] = await sql`select paid_at from students where email = ${email}`;
       if (!student) return res.status(401).json({ error: 'signup' });
+      if (!student.paid_at) { guest = true; email = GUEST; } // not paid yet: answer as for a visitor
     }
 
     const ip = createHash('sha256').update(String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '')).digest('hex').slice(0, 24);

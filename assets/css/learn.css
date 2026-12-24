@@ -55,3 +55,11 @@ aside{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);bor
 #agree.signed .deed{animation:okay .5s var(--ease)}
 @keyframes okay{50%{scale:1.02}}
 .back{display:block;text-align:center;color:var(--mute);margin-top:12px;font-size:.88rem;text-decoration:underline;text-underline-offset:4px}
+
+/* waiting for payment */
+#wait .sheet{display:grid;gap:12px}
+#wait .w-text{line-height:1.8}
+.w-mail{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.w-mail bdi{display:block;font-weight:700;direction:ltr;text-align:right;overflow-wrap:anywhere}
+#wait .btn{width:100%}#wait .btn.pay{background:#0b6a47;color:#fff}
+.w-note{min-height:1.6em;font-size:.88rem;color:var(--mute);text-align:center}

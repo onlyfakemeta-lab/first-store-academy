@@ -19,3 +19,6 @@ alter table students add column if not exists signed_at timestamptz, add column 
 -- promo codes (rows are added in the database, not here)
 create table if not exists promo_codes (code text primary key, percent int not null check (percent between 1 and 100), price int, active boolean not null default true, created_at timestamptz not null default now());
 alter table students add column if not exists promo_code text, add column if not exists price int;
+
+-- set from the admin page once a payment is confirmed; lessons stay closed while null
+alter table students add column if not exists paid_at timestamptz;

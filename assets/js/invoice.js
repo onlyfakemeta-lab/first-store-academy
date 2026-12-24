@@ -50,17 +50,17 @@
       x.translate(0, 56);
     }
 
-    text('المجموع المطلوب', R, 700, '700 36px Plex');
+    text(d.paid ? 'المجموع المدفوع' : 'المجموع المطلوب', R, 700, '700 36px Plex');
     text(money(due(d)), L, 706, '700 56px Plex', '#14211b', 'left');
 
     x.save(); x.translate(W / 2, 848); x.rotate(-.1); x.setLineDash([]);
-    x.strokeStyle = '#c2571a'; x.lineWidth = 6; x.beginPath(); x.roundRect(-190, -58, 380, 104, 18); x.stroke();
-    text('بانتظار الدفع', 0, 12, '700 44px Plex', '#c2571a', 'center');
+    x.strokeStyle = d.paid ? '#0c8a55' : '#c2571a'; x.lineWidth = 6; x.beginPath(); x.roundRect(-190, -58, 380, 104, 18); x.stroke();
+    text(d.paid ? 'تم الدفع' : 'بانتظار الدفع', 0, 12, '700 44px Plex', d.paid ? '#0c8a55' : '#c2571a', 'center');
     x.restore();
 
     x.setTransform(1, 0, 0, 1, 0, 0);
     line(970, [8, 8]);
-    text('هذه فاتورة طلب، وليست إيصالاً بأن المبلغ دُفع.', W / 2, 1026, '400 24px Plex', '#586184', 'center');
+    text(d.paid ? 'تم تأكيد وصول المبلغ.' : 'هذه فاتورة طلب، وليست إيصالاً بأن المبلغ دُفع.', W / 2, 1026, '400 24px Plex', '#586184', 'center');
     text('محتوى تعليمي مستقل، غير تابع لشركة Shopify ولا معتمد منها.', W / 2, 1070, '400 22px Plex', '#586184', 'center');
     text(location.host, W / 2, 1122, '600 22px Plex', '#586184', 'center', 'ltr');
     return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('picture')), 'image/png'));
@@ -85,14 +85,14 @@
         <div class="inv-to"><small>فاتورة إلى · <time class="f-date"></time></small><strong class="f-name"></strong><span class="f-email"></span></div>
         <table class="inv-table"><thead><tr><th>البند</th><th>الكمية</th><th>المبلغ</th></tr></thead>
           <tbody><tr><td>${ITEM.replace('Shopify', '<bdi>Shopify</bdi>')}<br><small>${ITEM_SUB}</small></td><td>1</td><td>${money(ACADEMY.price)}</td></tr>${cut(d) > 0 ? `<tr class="cut"><td>خصم <bdi class="f-code"></bdi></td><td></td><td>−${money(cut(d))}</td></tr>` : ''}</tbody></table>
-        <div class="inv-total"><span>المجموع المطلوب</span><span>${money(due(d))}</span></div>
-        <p class="stamp">بانتظار الدفع</p>
-        <p class="inv-note">هذه فاتورة طلب، وليست إيصالاً بأن المبلغ دُفع.</p>
+        <div class="inv-total"><span>${d.paid ? 'المجموع المدفوع' : 'المجموع المطلوب'}</span><span>${money(due(d))}</span></div>
+        <p class="stamp ${d.paid ? 'paid' : ''}">${d.paid ? 'تم الدفع' : 'بانتظار الدفع'}</p>
+        <p class="inv-note">${d.paid ? 'تم تأكيد وصول المبلغ.' : 'هذه فاتورة طلب، وليست إيصالاً بأن المبلغ دُفع.'}</p>
       </article></div>
       <div class="inv-actions">
         <a class="btn pay-link"></a>
         <button type="button" class="btn alt save">احفظ الفاتورة</button>
-        ${next ? '<a class="btn alt" href="learn.html">وقّع الإقرار وابدأ الدروس</a>' : ''}
+        ${next ? '<a class="btn alt" href="learn.html">دفعت؟ افتح الدروس</a>' : ''}
       </div>
     </div>`;
     const $ = s => host.querySelector(s), box = $('.printer');
@@ -102,7 +102,8 @@
 
     const pay = $('.pay-link');
     const link = ACADEMY.payUrls[due(d)];
-    if (link) { pay.href = link; pay.target = '_blank'; pay.rel = 'noopener'; pay.textContent = `ادفع ${money(due(d))}`; }
+    if (d.paid) pay.hidden = true;
+    else if (link) { pay.href = link; pay.target = '_blank'; pay.rel = 'noopener'; pay.textContent = `ادفع ${money(due(d))}`; }
     else { pay.setAttribute('aria-disabled', 'true'); pay.textContent = 'رابط الدفع قيد التجهيز'; }
 
     let blob;

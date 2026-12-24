@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>الطلبات</title>
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/base.css">
+<style>
+[hidden]{display:none!important}
+body{background:#f4f6f4;color:#14211b}
+.wrap{max-width:720px;padding-block:20px 60px}
+h1{font-size:1.4rem;margin-bottom:14px}
+.row{display:flex;gap:8px;margin-bottom:12px}
+input{flex:1;min-width:0;border:2px solid #cfd8d2;border-radius:10px;padding:12px;font:inherit;background:#fff}
+.btn{border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;background:#0b6a47;color:#fff;cursor:pointer}
+.btn.undo{background:#fff;color:#586184;border:2px solid #cfd8d2;font-weight:400}
+.sum{color:#586184;margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{border:2px solid #cfd8d2;background:#fff;border-radius:99px;padding:6px 14px;font:inherit;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#14211b;color:#fff;border-color:#14211b}
+ul{list-style:none;display:grid;gap:10px}
+li{background:#fff;border:1px solid #dfe6e1;border-radius:12px;padding:14px;display:grid;gap:6px}
+li.paid{border-right:5px solid #0b6a47}
+.top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.mail{direction:ltr;text-align:right;overflow-wrap:anywhere}
+small{color:#586184}
+.err{color:#c0262d;min-height:1.5em}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>الطلبات وتأكيد الدفع</h1>
+  <form class="row" id="login"><input id="key" type="password" autocomplete="current-password" placeholder="كلمة سر الإدارة" aria-label="كلمة سر الإدارة"><button class="btn">ادخل</button></form>
+  <p class="err" role="alert"></p>
+  <div id="panel" hidden>
+    <div class="row"><input id="q" type="search" placeholder="ابحث بالإيميل أو الاسم" aria-label="ابحث بالإيميل أو الاسم"></div>
+    <div class="tabs"><button data-f="wait" aria-pressed="true">بانتظار الدفع</button><button data-f="paid" aria-pressed="false">مدفوعة</button><button data-f="all" aria-pressed="false">الكل</button></div>
+    <p class="sum"></p>
+    <ul id="list"></ul>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), err = $('.err'), list = $('#list');
+  let key = localStorage.getItem('fsa_admin') || '', orders = [], filter = 'wait';
+  const day = d => new Intl.DateTimeFormat('ar-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d));
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  async function call(extra = {}) {
+    err.textContent = '';
+    try {
+      const res = await fetch('api/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, ...extra }) });
+      if (res.status === 401) { localStorage.removeItem('fsa_admin'); $('#panel').hidden = true; $('#login').hidden = false; err.textContent = 'كلمة السر غير صحيحة.'; return false; }
+      const out = await res.json();
+      if (!res.ok) throw new Error();
+      orders = out.orders; localStorage.setItem('fsa_admin', key);
+      $('#login').hidden = true; $('#panel').hidden = false; draw(); return true;
+    } catch { err.textContent = 'لم يتم الطلب. تأكد من الإنترنت وحاول مرة ثانية.'; return false; }
+  }
+
+  function draw() {
+    const q = $('#q').value.trim().toLowerCase();
+    const shown = orders.filter(o => (filter === 'all' || (filter === 'paid') === !!o.paid) && (!q || o.email.includes(q) || (o.name || '').toLowerCase().includes(q)));
+    $('.sum').textContent = `${orders.filter(o => o.paid).length} مدفوعة من ${orders.length} طلباً`;
+    list.replaceChildren(...shown.map(o => {
+      const li = el('li', o.paid ? 'paid' : '');
+      const top = el('div', 'top'); top.append(el('span', '', o.name || 'بدون اسم'), el('span', '', `${o.price ?? '؟'} ليرة`));
+      li.append(top, el('div', 'mail', o.email),
+        el('small', '', `طلب رقم ${o.no} · ${day(o.date)}${o.code ? ' · كود ' + o.code : ''}`),
+        el('small', '', `${o.paid ? 'تأكد الدفع ' + day(o.paid) : 'لم يتأكد الدفع'} · ${o.signed ? 'وقّع الإقرار' : 'لم يوقّع الإقرار'}`));
+      const b = el('button', o.paid ? 'btn undo' : 'btn', o.paid ? 'ألغِ تأكيد الدفع' : 'أكّد الدفع وافتح الدروس');
+      b.addEventListener('click', async () => {
+        if (o.paid && !confirm(`تلغي تأكيد الدفع لـ ${o.email}؟ ستُقفل دروسه.`)) return;
+        b.disabled = true; await call({ action: 'paid', email: o.email, paid: !o.paid }); b.disabled = false;
+      });
+      li.append(b); return li;
+    }));
+    if (!shown.length) list.append(el('li', '', 'لا توجد طلبات هنا.'));
+  }
+
+  $('#login').addEventListener('submit', e => { e.preventDefault(); key = $('#key').value.trim(); if (key) call(); });
+  $('#q').addEventListener('input', draw);
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    filter = b.dataset.f; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw();
+  }));
+  if (key) call();
+})();
+</script>
+</body>
+</html>

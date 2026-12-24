@@ -9,6 +9,7 @@ window.mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 window.store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+  del(k) { try { localStorage.removeItem(k); } catch { /* private mode */ } },
 };
 window.confetti = function (host = document.body) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
