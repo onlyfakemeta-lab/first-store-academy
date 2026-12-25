@@ -27,18 +27,48 @@ li.paid{border-right:5px solid #0b6a47}
 .mail{direction:ltr;text-align:right;overflow-wrap:anywhere}
 small{color:#586184}
 .err{color:#c0262d;min-height:1.5em}
+.views{display:flex;gap:8px;margin-bottom:16px}
+.views button{flex:1;border:2px solid #cfd8d2;background:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+.views button[aria-pressed=true]{background:#0b6a47;color:#fff;border-color:#0b6a47}
+.big{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.big b{font-size:3rem;line-height:1}
+.dot{width:10px;height:10px;border-radius:50%;background:#12a868;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+h2{font-size:1.05rem;margin:22px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cards div{background:#fff;border:1px solid #dfe6e1;border-radius:12px;padding:10px;text-align:center}
+.cards b{display:block;font-size:1.4rem}
+.cards span{font-size:.78rem;color:#586184}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:#fff;border:1px solid #dfe6e1;border-radius:99px;padding:4px 12px;font-size:.88rem}
+li.gone{opacity:.75}
+.tag{font-weight:400;font-size:.8rem;background:#e7f4ec;color:#0b6a47;border-radius:99px;padding:2px 10px;white-space:nowrap}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <h1>الطلبات وتأكيد الدفع</h1>
+  <h1>لوحة الأكاديمية</h1>
   <form class="row" id="login"><input id="key" type="password" autocomplete="current-password" placeholder="كلمة سر الإدارة" aria-label="كلمة سر الإدارة"><button class="btn">ادخل</button></form>
   <p class="err" role="alert"></p>
   <div id="panel" hidden>
+   <div class="views"><button data-v="live" aria-pressed="true">الزوار الآن</button><button data-v="orders" aria-pressed="false">الطلبات والدفع</button></div>
+   <section id="live">
+    <div class="big"><i class="dot"></i><b id="n-now">0</b><span>في الموقع الآن</span></div>
+    <small id="stamp"></small>
+    <ul id="now"></ul>
+    <h2>اليوم</h2>
+    <div class="cards" id="today"></div>
+    <h2>من أي بلد اليوم</h2><div class="chips" id="countries"></div>
+    <h2>من أين جاؤوا اليوم</h2><div class="chips" id="sources"></div>
+    <h2>خرجوا خلال آخر 24 ساعة</h2>
+    <ul id="recent"></ul>
+   </section>
+   <section id="orders" hidden>
     <div class="row"><input id="q" type="search" placeholder="ابحث بالإيميل أو الاسم" aria-label="ابحث بالإيميل أو الاسم"></div>
     <div class="tabs"><button data-f="wait" aria-pressed="true">بانتظار الدفع</button><button data-f="paid" aria-pressed="false">مدفوعة</button><button data-f="all" aria-pressed="false">الكل</button></div>
     <p class="sum"></p>
     <ul id="list"></ul>
+   </section>
   </div>
 </main>
 <script>
@@ -56,7 +86,7 @@ small{color:#586184}
       const out = await res.json();
       if (!res.ok) throw new Error();
       orders = out.orders; localStorage.setItem('fsa_admin', key);
-      $('#login').hidden = true; $('#panel').hidden = false; draw(); return true;
+      $('#login').hidden = true; const first = $('#panel').hidden; $('#panel').hidden = false; draw(); if (first) live(); return true;
     } catch { err.textContent = 'لم يتم الطلب. تأكد من الإنترنت وحاول مرة ثانية.'; return false; }
   }
 
@@ -85,6 +115,46 @@ small{color:#586184}
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
     filter = b.dataset.f; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw();
   }));
+  // Live view
+  const PAGES = { '/': 'الصفحة الرئيسية', '/index.html': 'الصفحة الرئيسية', '/learn.html': 'صفحة الدروس', '/learn': 'صفحة الدروس' };
+  const STAGES = ['يتصفح', 'شاهد درساً مجانياً', 'فتح نموذج الطلب', 'طلب الكورس', 'داخل الدروس'];
+  const regions = new Intl.DisplayNames(['ar'], { type: 'region' });
+  const land = c => { try { return c && c !== '??' ? regions.of(c) : 'بلد غير معروف'; } catch { return c; } };
+  const flag = c => /^[A-Z]{2}$/.test(c || '') ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) + ' ' : '';
+  const span = (a, b) => { const s = Math.max(0, Math.round((new Date(b) - new Date(a)) / 1000)); return s < 60 ? `${s} ثانية` : s < 3600 ? `${Math.round(s / 60)} دقيقة` : `${(s / 3600).toFixed(1)} ساعة`; };
+  const clock = d => new Intl.DateTimeFormat('ar-u-nu-latn', { timeStyle: 'short' }).format(new Date(d));
+  const visit = (v, gone) => {
+    const li = el('li', gone ? 'gone' : 'paid');
+    const top = el('div', 'top'); top.append(el('span', '', flag(v.country) + land(v.country) + (v.city ? ' · ' + v.city : '')), el('span', 'tag', STAGES[v.stage] || STAGES[0]));
+    li.append(top);
+    if (v.email) li.append(el('div', 'mail', v.email));
+    li.append(el('small', '', `${gone ? 'آخر صفحة' : 'الآن في'}: ${PAGES[v.page] || v.page} · ${v.pages} صفحة · ${v.device === 'mobile' ? 'موبايل' : 'كمبيوتر'}`),
+      el('small', '', `${gone ? `دخل ${clock(v.since)} وخرج ${clock(v.left || v.seen)} · بقي ${span(v.since, v.left || v.seen)}` : `دخل ${clock(v.since)} · منذ ${span(v.since, Date.now())}`} · جاء من: ${v.src || 'دخول مباشر'}`));
+    return li;
+  };
+  const chips = (host, rows, name) => host.replaceChildren(...(rows.length ? rows.map(r => el('span', '', `${name(r.k)} · ${r.n}`)) : [el('span', '', 'لا شيء بعد')]));
+  async function live() {
+    if ($('#live').hidden || $('#panel').hidden || document.hidden) return;
+    try {
+      const res = await fetch('api/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, action: 'live' }) });
+      if (!res.ok) throw new Error();
+      const d = await res.json(), t = d.today;
+      $('#n-now').textContent = d.now.length;
+      $('#stamp').textContent = `يتحدّث كل 10 ثوانٍ · آخر تحديث ${new Intl.DateTimeFormat('ar-u-nu-latn', { timeStyle: 'medium' }).format(new Date())}`;
+      $('#now').replaceChildren(...(d.now.length ? d.now.map(v => visit(v, false)) : [el('li', '', 'لا أحد في الموقع الآن.')]));
+      $('#recent').replaceChildren(...(d.recent.length ? d.recent.map(v => visit(v, true)) : [el('li', '', 'لا زيارات بعد.')]));
+      $('#today').replaceChildren(...[[t.visitors, 'زائر'], [t.visits, 'زيارة'], [t.watched, 'شاهدوا درساً'], [t.form, 'فتحوا نموذج الطلب'], [t.ordered, 'طلبوا'], [t.inside, 'دخلوا الدروس']].map(([n, label]) => { const c = el('div'); c.append(el('b', '', n), el('span', '', label)); return c; }));
+      chips($('#countries'), d.countries, k => flag(k) + land(k));
+      chips($('#sources'), d.sources, k => k || 'دخول مباشر');
+    } catch { $('#stamp').textContent = 'تعذّر التحديث. نحاول من جديد…'; }
+  }
+  document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.views button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#live').hidden = b.dataset.v !== 'live'; $('#orders').hidden = b.dataset.v !== 'orders'; live();
+  }));
+  setInterval(live, 10000);
+  document.addEventListener('visibilitychange', live);
+
   if (key) call();
 })();
 </script>

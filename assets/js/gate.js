@@ -7,7 +7,7 @@
   main.hidden = true;
 
   const open = () => {
-    main.hidden = false;
+    main.hidden = false; window.Beat?.mark(4);
     ['assets/js/learn.js', 'assets/js/chat.js'].forEach(src => { const s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); });
   };
 

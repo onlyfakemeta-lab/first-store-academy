@@ -22,3 +22,7 @@ alter table students add column if not exists promo_code text, add column if not
 
 -- set from the admin page once a payment is confirmed; lessons stay closed while null
 alter table students add column if not exists paid_at timestamptz;
+
+-- one row per browsing session, kept fresh by api/beat.js for the live view on the admin page
+create table if not exists visits (sid uuid primary key, vid uuid, first_at timestamptz not null default now(), last_at timestamptz not null default now(), left_at timestamptz, page text not null, pages int not null default 1, src text, country text, city text, device text, email text, stage int not null default 0);
+create index if not exists visits_last on visits (last_at);
