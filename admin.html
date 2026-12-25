@@ -123,12 +123,14 @@ li.gone{opacity:.75}
   const flag = c => /^[A-Z]{2}$/.test(c || '') ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) + ' ' : '';
   const span = (a, b) => { const s = Math.max(0, Math.round((new Date(b) - new Date(a)) / 1000)); return s < 60 ? `${s} ثانية` : s < 3600 ? `${Math.round(s / 60)} دقيقة` : `${(s / 3600).toFixed(1)} ساعة`; };
   const clock = d => new Intl.DateTimeFormat('ar-u-nu-latn', { timeStyle: 'short' }).format(new Date(d));
+  const SPOTS = { form: 'نموذج الطلب', invoice: 'الفاتورة', wait: 'شاشة انتظار الدفع', agree: 'توقيع الإقرار', chat: 'المحادثة مع المساعد', top: 'أعلى الصفحة', lessons: 'قائمة الدروس', price: 'قسم السعر', how: 'شرح طريقة الشراء', faq: 'الأسئلة الشائعة', end: 'آخر الصفحة' };
+  const spotName = s => SPOTS[s] || (/^lesson\d+$/.test(s || '') ? 'الدرس ' + s.slice(6) : '');
   const visit = (v, gone) => {
     const li = el('li', gone ? 'gone' : 'paid');
     const top = el('div', 'top'); top.append(el('span', '', flag(v.country) + land(v.country) + (v.city ? ' · ' + v.city : '')), el('span', 'tag', did(v.stage)));
     li.append(top);
     if (v.email) li.append(el('div', 'mail', v.email));
-    li.append(el('small', '', `${gone ? 'آخر صفحة' : 'الآن في'}: ${PAGES[v.page] || v.page} · ${v.pages} صفحة · ${v.device === 'mobile' ? 'موبايل' : 'كمبيوتر'}`),
+    li.append(el('small', '', `${gone ? 'آخر صفحة' : 'الآن في'}: ${PAGES[v.page] || v.page}${spotName(v.spot) ? '، ' + spotName(v.spot) : ''} · ${v.pages} صفحة · ${v.device === 'mobile' ? 'موبايل' : 'كمبيوتر'}`),
       el('small', '', `${gone ? `دخل ${clock(v.since)} وخرج ${clock(v.left || v.seen)} · بقي ${span(v.since, v.left || v.seen)}` : `دخل ${clock(v.since)} · منذ ${span(v.since, Date.now())}`} · جاء من: ${v.src || 'دخول مباشر'}`));
     return li;
   };

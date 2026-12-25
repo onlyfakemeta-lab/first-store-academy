@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     }
     if (body.action === 'live') {
       const day = sql`date_trunc('day', now() at time zone 'Europe/Istanbul') at time zone 'Europe/Istanbul'`;
-      const cols = sql`sid, page, pages, src, country, city, device, email, stage, first_at as since, last_at as seen, left_at as left`;
+      const cols = sql`sid, page, pages, src, country, city, device, email, stage, spot, first_at as since, last_at as seen, left_at as left`;
       const [now, recent, [today], countries, sources] = await Promise.all([
         sql`select ${cols} from visits where left_at is null and last_at > now() - interval '50 seconds' order by first_at desc limit 200`,
         sql`select ${cols} from visits where (left_at is not null or last_at <= now() - interval '50 seconds') and last_at > now() - interval '24 hours' order by last_at desc limit 40`,

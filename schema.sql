@@ -29,3 +29,6 @@ create index if not exists visits_last on visits (last_at);
 
 -- voice questions and spoken answers: used for limits, and so each answer is spoken once
 create table if not exists voice_log (id bigserial primary key, kind text not null, ip text not null, ref bigint unique, at timestamptz not null default now());
+
+-- spot: where the visitor is on the page. told: 1 after a beat, 2 once Slack was told the visit ended
+alter table visits add column if not exists spot text, add column if not exists told int not null default 0;
