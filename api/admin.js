@@ -26,8 +26,8 @@ export default async function handler(req, res) {
         sql`select ${cols} from visits where left_at is null and last_at > now() - interval '50 seconds' order by first_at desc limit 200`,
         sql`select ${cols} from visits where (left_at is not null or last_at <= now() - interval '50 seconds') and last_at > now() - interval '24 hours' order by last_at desc limit 40`,
         sql`select count(distinct coalesce(vid, sid))::int as visitors, count(*)::int as visits,
-            count(*) filter (where stage >= 1)::int as watched, count(*) filter (where stage >= 2)::int as form,
-            count(*) filter (where stage >= 3)::int as ordered, count(*) filter (where stage >= 4)::int as inside
+            count(*) filter (where stage & 1 > 0)::int as watched, count(*) filter (where stage & 2 > 0)::int as form,
+            count(*) filter (where stage & 4 > 0)::int as ordered, count(*) filter (where stage & 8 > 0)::int as inside
           from visits where first_at >= ${day}`,
         sql`select coalesce(country, '??') as k, count(*)::int as n from visits where first_at >= ${day} group by 1 order by 2 desc limit 8`,
         sql`select coalesce(src, '') as k, count(*)::int as n from visits where first_at >= ${day} group by 1 order by 2 desc limit 8`,

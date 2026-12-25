@@ -26,3 +26,6 @@ alter table students add column if not exists paid_at timestamptz;
 -- one row per browsing session, kept fresh by api/beat.js for the live view on the admin page
 create table if not exists visits (sid uuid primary key, vid uuid, first_at timestamptz not null default now(), last_at timestamptz not null default now(), left_at timestamptz, page text not null, pages int not null default 1, src text, country text, city text, device text, email text, stage int not null default 0);
 create index if not exists visits_last on visits (last_at);
+
+-- voice questions and spoken answers: used for limits, and so each answer is spoken once
+create table if not exists voice_log (id bigserial primary key, kind text not null, ip text not null, ref bigint unique, at timestamptz not null default now());

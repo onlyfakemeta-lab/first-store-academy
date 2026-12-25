@@ -117,7 +117,7 @@ li.gone{opacity:.75}
   }));
   // Live view
   const PAGES = { '/': 'الصفحة الرئيسية', '/index.html': 'الصفحة الرئيسية', '/learn.html': 'صفحة الدروس', '/learn': 'صفحة الدروس' };
-  const STAGES = ['يتصفح', 'شاهد درساً مجانياً', 'فتح نموذج الطلب', 'طلب الكورس', 'داخل الدروس'];
+  const did = s => s & 8 ? 'داخل الدروس' : s & 4 ? 'طلب الكورس' : s & 2 ? 'فتح نموذج الطلب' : s & 1 ? 'شاهد درساً مجانياً' : 'يتصفح';
   const regions = new Intl.DisplayNames(['ar'], { type: 'region' });
   const land = c => { try { return c && c !== '??' ? regions.of(c) : 'بلد غير معروف'; } catch { return c; } };
   const flag = c => /^[A-Z]{2}$/.test(c || '') ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) + ' ' : '';
@@ -125,7 +125,7 @@ li.gone{opacity:.75}
   const clock = d => new Intl.DateTimeFormat('ar-u-nu-latn', { timeStyle: 'short' }).format(new Date(d));
   const visit = (v, gone) => {
     const li = el('li', gone ? 'gone' : 'paid');
-    const top = el('div', 'top'); top.append(el('span', '', flag(v.country) + land(v.country) + (v.city ? ' · ' + v.city : '')), el('span', 'tag', STAGES[v.stage] || STAGES[0]));
+    const top = el('div', 'top'); top.append(el('span', '', flag(v.country) + land(v.country) + (v.city ? ' · ' + v.city : '')), el('span', 'tag', did(v.stage)));
     li.append(top);
     if (v.email) li.append(el('div', 'mail', v.email));
     li.append(el('small', '', `${gone ? 'آخر صفحة' : 'الآن في'}: ${PAGES[v.page] || v.page} · ${v.pages} صفحة · ${v.device === 'mobile' ? 'موبايل' : 'كمبيوتر'}`),

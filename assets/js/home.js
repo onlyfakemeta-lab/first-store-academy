@@ -111,7 +111,7 @@
       if (!res.ok || !order.no) throw new Error();
       const invoice = { no: order.no, date: order.date, name: n, email: v, price: order.price, code: order.code };
       store.set(ACADEMY.key, v);
-      Invoice.save(invoice); window.Beat?.mark(3);
+      Invoice.save(invoice); window.Beat?.mark(4);
       $('.pay', dlg).hidden = true; $('#co-title').textContent = 'فاتورتك';
       const out = $('.done', dlg); out.hidden = false;
       Invoice.render(out, invoice, { print: true, next: true, done: () => confetti(dlg) });

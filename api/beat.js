@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   const ua = String(req.headers['user-agent'] || '');
   if (!UUID.test(b.sid) || !sql || /bot|crawl|spider|headless/i.test(ua)) return res.status(204).end();
   const page = clip(b.page, 80) || '/', email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email || '') ? String(b.email).toLowerCase().slice(0, 200) : null;
-  const stage = Math.min(4, Math.max(0, Number(b.stage) | 0)), bye = b.bye === true;
+  const stage = (Number(b.stage) | 0) & 15, bye = b.bye === true;
   let city = null; try { city = clip(decodeURIComponent(req.headers['x-vercel-ip-city'] || ''), 60); } catch { /* odd header */ }
   try {
     await sql`insert into visits (sid, vid, page, src, country, city, device, email, stage, left_at)
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
         ${/Mobi|Android|iPhone|iPad/i.test(ua) ? 'mobile' : 'desktop'}, ${email}, ${stage}, ${bye ? sql`now()` : null})
       on conflict (sid) do update set last_at = now(), left_at = ${bye ? sql`now()` : null},
         pages = visits.pages + (visits.page <> excluded.page)::int, page = excluded.page,
-        email = coalesce(excluded.email, visits.email), stage = greatest(visits.stage, excluded.stage)`;
+        email = coalesce(excluded.email, visits.email), stage = visits.stage | excluded.stage`;
   } catch (e) { console.error('beat failed', e.code || e.message); }
   return res.status(204).end();
 }

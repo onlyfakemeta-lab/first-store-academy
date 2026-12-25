@@ -59,3 +59,13 @@
 .g-hello .later{border:0;background:none;color:var(--mute);cursor:pointer;padding:0 10px}
 @media (max-width:759px){.g-hello{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}.home .ai{border-radius:14px 14px 0 0}}
 body:has(.g-hello) .ai-fab{visibility:hidden}
+
+/* voice */
+.ai-form .ai-mic{background:var(--paper,#f4f6f4);color:var(--ink);border:2px solid var(--line);display:grid;place-items:center}
+.ai-mic svg{width:22px;height:22px}
+.ai-form .ai-mic.on{background:#c0262d;border-color:#c0262d;color:#fff;animation:rec 1.2s ease-in-out infinite}
+@keyframes rec{50%{box-shadow:0 0 0 7px rgba(192,38,45,.22)}}
+.ai-mic[hidden],.ai-note[hidden],.ai-hush[hidden]{display:none}
+.ai-note{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;font-size:.85rem;color:var(--mute);border-top:1px solid var(--line)}
+.ai-hush{border:2px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:3px 12px;font:inherit;font-size:.82rem;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ai-form .ai-mic.on{animation:none}}
